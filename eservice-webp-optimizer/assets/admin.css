@@ -1,0 +1,36 @@
+.eswebp{max-width:1450px}.eswebp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.eswebp-actions form{margin:0}.eswebp-form{margin:12px 0}.eswebp-stats,.eswebp-grid,.eswebp-langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}.eswebp-stats>div,.eswebp-item,.eswebp-lang{background:#fff;border:1px solid #dcdcde;border-radius:4px;padding:12px}.eswebp-stats strong{display:block;font-size:26px;margin:8px 0}.eswebp-stats span,.eswebp-item small,.eswebp-lang small{display:block;color:#646970}.eswebp-item{overflow-wrap:anywhere;min-width:0}.eswebp-item img{width:100%;height:145px;object-fit:contain;background:#f6f7f7}.eswebp-item dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:12px}.eswebp-item dt{font-weight:600}.eswebp-item dd{margin:0}.eswebp-item pre{white-space:pre-wrap;max-height:180px;overflow:auto}.eswebp-langs{max-height:520px;overflow:auto;padding:2px}.eswebp-lang{display:block}.eswebp [hidden]{display:none!important}.eswebp progress{width:min(100%,520px);height:18px}
+
+/* Live progress: retain the existing dashboard statistic tiles. */
+.eswebp-live{margin:18px 0 16px;padding:18px;background:#fff;border:1px solid #dcdcde;border-radius:4px}
+.eswebp-live-head,.eswebp-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eswebp-live-head h2{margin:0;font-size:19px}.eswebp-live-update{color:#646970;font-size:12px}
+.eswebp-live-summary{font-weight:600;background:#f0f6fc;border-left:4px solid #2271b1;padding:12px;margin:14px 0 16px}
+.eswebp-live-summary[data-kind=done]{background:#edfaef;border-color:#008a20;color:#005c12}
+.eswebp-live-summary[data-kind=warning],.eswebp-live-summary[data-kind=paused]{background:#fcf9e8;border-color:#dba617}
+.eswebp-progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.eswebp-progress-card{min-width:0;border:1px solid #dcdcde;border-radius:4px;padding:14px}
+.eswebp-progress-head h3{margin:0;font-size:14px}.eswebp-phase-state{font-size:12px;font-weight:600;color:#50575e}
+.eswebp-progress-count{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin:13px 0 9px}
+.eswebp-progress-card progress{display:block;width:100%;height:13px;accent-color:#2271b1}
+.eswebp-progress-card[data-kind=done] progress{accent-color:#008a20}
+.eswebp-progress-card[data-kind=done] .eswebp-phase-state{color:#008a20}
+.eswebp-progress-card[data-kind=warning] progress,.eswebp-progress-card[data-kind=paused] progress{accent-color:#b26200}
+.eswebp-progress-card[data-kind=warning] .eswebp-phase-state,.eswebp-progress-card[data-kind=paused] .eswebp-phase-state{color:#996800}
+.eswebp-progress-detail{font-size:12px;color:#50575e;line-height:1.55;min-height:38px;margin:12px 0 8px}
+.eswebp-estimate{font-size:12px;color:#646970;margin:0;min-height:18px}
+.eswebp-live-worker{margin:16px 0 5px;font-weight:600}
+.eswebp-live-note{margin:0;color:#646970;font-size:12px;line-height:1.5}
+
+/* Bulk operations: one workspace with a sequenced workflow and explicit single phases. */
+.eswebp-operations{margin:18px 0;padding:18px;background:#fff;border:1px solid #dcdcde;border-radius:4px}
+.eswebp-operations>h2{font-size:19px;margin:0 0 8px}
+.eswebp-workflow-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:16px 0}
+.eswebp-op{border:1px solid #dcdcde;border-radius:4px;padding:14px;min-width:0}
+.eswebp-op:last-child{background:#f0f6fc;border-color:#72aee6}
+.eswebp-op button{max-width:100%;height:auto;white-space:normal;text-align:left}
+.eswebp-op p{color:#50575e;font-size:12px;margin:8px 0 0}
+.eswebp-workflow-current{padding:12px 14px;border:1px solid #dcdcde;background:#f6f7f7;border-radius:4px}
+.eswebp-workflow-current p{margin:6px 0;overflow-wrap:anywhere}
+.eswebp-ocr-task{display:flex;flex-direction:column;gap:6px}
+.eswebp-ocr-task:has(#eswebp-ocr-status:empty){display:none}
+.eswebp-ocr-task progress{height:12px}

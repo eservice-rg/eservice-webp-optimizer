@@ -1,0 +1,907 @@
+{
+  "intro": "The e-Service WebP Optimizer operating manual. From the first scan to checking served images: learn what each screen, metric and control does.",
+  "screenshots": "These are real screenshots from a WordPress test site with demonstration data. Values on your site will differ; some controls and messages appear only in certain states. Click a screenshot to enlarge it.",
+  "search": "Search the guide",
+  "placeholder": "E.g. OCR, quality, cache…",
+  "reset": "Show all",
+  "none": "No chapters match your search.",
+  "found": "Chapters found: {0}",
+  "index": "Manual contents",
+  "open": "Open screen",
+  "back": "Back to contents",
+  "image": "Example screen",
+  "zoom": "Enlarge screenshot",
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Getting started",
+      "purpose": "A practical workflow for configuring the plugin and knowing when processing has really finished.",
+      "groups": [
+        {
+          "title": "Initial setup",
+          "rows": [
+            [
+              "Install or update",
+              "Back up files and database. Upload the ZIP via Plugins → Add New → Upload Plugin; when updating, replace the existing version without uninstalling it."
+            ],
+            [
+              "General settings",
+              "Initially keep quality 80 for confirmed photos and 95 for text, uncertain and failed OCR; lossless PNG where possible."
+            ],
+            [
+              "OCR settings and languages",
+              "Select languages actually present in images and save; download models or let OCR fetch them when needed."
+            ],
+            [
+              "Compatibility",
+              "Enable adaptations relevant to your site, one at a time for unusual themes or galleries."
+            ]
+          ]
+        },
+        {
+          "title": "Workflow",
+          "rows": [
+            [
+              "Process everything",
+              "Recommended workflow. In Bulk conversion press Process everything. The plugin runs scan → OCR → conversion without moving to another screen; it waits for each phase. Keep the page open for OCR. At the end it automatically restores Automatic mode."
+            ],
+            [
+              "1. Scan",
+              "To work in individual phases, press Scan / resume scan in Bulk conversion. WordPress discovers JPEG, PNG and WebP files in authorized roots without starting OCR or conversion."
+            ],
+            [
+              "2. Analyze",
+              "On the same screen press Start / resume OCR. It analyzes the current catalog and retains results; conversion stays separate. The administration browser must remain open."
+            ],
+            [
+              "3. Confirm",
+              "Open WebP classification to review uncertain images, logos and lettering; assign a manual class as needed. Manual choices take precedence and queue conversion."
+            ],
+            [
+              "4. Convert",
+              "Return to the operations center and press Start / resume conversion. It converts the current queue without waiting for further OCR. With Process everything, conversion starts automatically after OCR finishes."
+            ],
+            [
+              "5. Verify",
+              "Dashboard: scan, OCR and conversion finished; check errors. Purge page caches and verify WebP requests and layout in the browser."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Originals always remain on disk. OCR models are downloaded, but photos and recognized text are not sent to external OCR services."
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "purpose": "A catalog overview, statistics and three automatically refreshed progress phases.",
+      "groups": [
+        {
+          "title": "Statistics cards",
+          "rows": [
+            [
+              "Discovered",
+              "Number of distinct image files in the current catalog, not WordPress attachments. Originals, thumbnails and native WebP files count separately; increases during discovery."
+            ],
+            [
+              "OCR completed",
+              "Images whose selected-language analyses have finished with at least one successful recognition pass; does not necessarily mean text was found."
+            ],
+            [
+              "OCR failed",
+              "Images on which every required recognition pass failed. Conservative failure quality applies unless manually classified."
+            ],
+            [
+              "Manually classified",
+              "Images assigned a class by an administrator. This count can overlap OCR and conversion counts."
+            ],
+            [
+              "With text (OCR)",
+              "Images whose automatic OCR detected text above the configured threshold. Not necessarily the effective class if a manual choice exists."
+            ],
+            [
+              "Converted",
+              "Images with a successful conversion and a valid smaller WebP copy; does not prove that every page is already serving it."
+            ],
+            [
+              "Skipped",
+              "Finished attempts without a usable copy, due to size, fidelity or technical limits. The original remains available. See Diagnostics and logs."
+            ],
+            [
+              "Conversion queue",
+              "Files waiting for a cycle, including any file being processed. They are not all converting at once."
+            ],
+            [
+              "Errors",
+              "Conversion attempts that ended with an error. Check the reason and encoder then retry. Does not include the separate OCR-failed count."
+            ],
+            [
+              "Potential savings",
+              "Sum of the size difference between originals and converted copies. Not freed disk space or measured traffic: originals are retained."
+            ]
+          ]
+        },
+        {
+          "title": "Progress bars and messages",
+          "rows": [
+            [
+              "File scan",
+              "Visited folders / known folders (visited + queued). The denominator grows as subfolders are found; both count and percentage are provisional. A pre-update scan may have partial tracking. Completion means no directory remains queued."
+            ],
+            [
+              "OCR analysis",
+              "(Successful + failed OCR) / discovered images. Details: successes, failures, waiting and assigned. Assigned does not guarantee active work: closing the browser can leave a reservation for up to 10 minutes."
+            ],
+            [
+              "WebP conversion",
+              "(Converted + already WebP + skipped + errors) / discovered images. 100% means attempts have finished, not that every image was transformed. Details distinguish queued and actively processed files."
+            ],
+            [
+              "States and colors",
+              "Green: complete; blue: activity or waiting; yellow warnings: pause, limits or outcomes with errors. Read the text too: “Phase not selected” means the current mode blocks the phase; “Waiting for OCR” indicates the Process everything gate. “Waiting for next cycle”, “No languages selected”, “Analyses assigned”, “Not started” and “Completed with errors” mean different things."
+            ],
+            [
+              "Time remaining",
+              "An indicative estimate based on observed progress and a stable total. Without a measured rate or when processing stalls, no reliable forecast is given."
+            ],
+            [
+              "Last cycle:",
+              "Date and time of the last cycle, worker state and any WP-Cron warning. If absent or stale while work is queued, check cron."
+            ],
+            [
+              "Automatically refreshed every 10 seconds",
+              "The visible page refreshes statistics and bars without starting OCR or conversion. Reload if your session expires; on errors the last available state remains visible."
+            ],
+            [
+              "When is it finished?",
+              "After Process everything, “Process everything complete. Automatic mode restored.” (or the error warning) confirms completion and automatic return. The summary “Scan, OCR and conversion complete.” confirms all three phases. “Scan and conversion complete. OCR is still pending.” means OCR remains. If the summary asks you to check errors, open Diagnostics."
+            ]
+          ]
+        },
+        {
+          "title": "Buttons",
+          "rows": [
+            [
+              "Open classification",
+              "Opens the classification page. Does not automatically start OCR."
+            ],
+            [
+              "Open operations center",
+              "Opens Bulk conversion with all commands: individual phases or Process everything. Does not start work by itself."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "OCR, manual and conversion counts describe the same catalog from different perspectives: do not add them to obtain the total. Totals can grow during scanning, and progress may decrease after reclassification."
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "General settings",
+      "purpose": "Control discovery, conversion, delivery and server resource limits.",
+      "groups": [
+        {
+          "title": "Switches and modes",
+          "rows": [
+            [
+              "Serve WebP on the site",
+              "When enabled, the frontend can use eligible copies through enabled adaptations. Off stops plugin frontend substitution; it does not delete copies or stop the queue."
+            ],
+            [
+              "Automatically discover new attachments",
+              "Queues new originals and thumbnails discovered through media library events. Does not run OCR for visitors."
+            ],
+            [
+              "Queue local images found in markup (without OCR)",
+              "May request a new scan if markup reveals an uncataloged local resource in authorized roots. Does not run OCR during a visit."
+            ],
+            [
+              "Mode",
+              "Classified: JPEG quality follows manual or automatic class, with the uncertain setting when undefined. Uniform: uses the same text/uniform quality for all JPEGs; classes remain stored."
+            ]
+          ]
+        },
+        {
+          "title": "WebP quality (1–100)",
+          "rows": [
+            [
+              "Photo without text",
+              "Default 80. Reserved for manually confirmed photos; no recognized text does not automatically assign it."
+            ],
+            [
+              "Image with text / uniform",
+              "Default 95: greater protection for legibility. In uniform mode it applies to other JPEG images too."
+            ],
+            [
+              "Uncertain image",
+              "Default 95. For images without a confirmed class or with no sufficiently reliable recognized text."
+            ],
+            [
+              "OCR failed",
+              "Default 95. Conservative quality when OCR fails and no manual class exists."
+            ],
+            [
+              "PNG: lossless",
+              "Lossless conversion where encoder and image properties allow it; transparency and fidelity are protected, otherwise the original is retained. Larger WebP copies are not served."
+            ]
+          ]
+        },
+        {
+          "title": "Performance and saving",
+          "rows": [
+            [
+              "Files per cycle",
+              "From 1 to 12, default 12. Maximum per short cycle, not simultaneous processes. Time, resource limits and load may reduce it."
+            ],
+            [
+              "Server load threshold",
+              "From 1 to 64, default 64, in 0.5 increments. It is the server load-average threshold, not CPU percentage. Cycles wait during excessive load or insufficient disk space."
+            ],
+            [
+              "Save settings",
+              "Saves and requeues conversions for existing catalog files, reusing compatible valid copies where possible. Preserves OCR, manual classes and originals."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "High quality does not guarantee a smaller file: a size-related skip is normal. If the site has load issues, reduce the batch and threshold gradually and monitor the Dashboard."
+      ]
+    },
+    {
+      "id": "bulk",
+      "title": "Bulk conversion",
+      "purpose": "The single operations center. Choose scanning, OCR and conversion individually or run the entire sequence. Progress bars have the same meaning as on the Dashboard.",
+      "groups": [
+        {
+          "title": "Four main commands",
+          "rows": [
+            [
+              "Scan / resume scan",
+              "Resumes an existing scan queue, or starts a new one. Discovers added, changed or missing files, retains compatible results, holds conversion and does not start OCR."
+            ],
+            [
+              "Start / resume OCR",
+              "Analyzes all discovered images, including converted and skipped files, for saved languages. Does not scan or convert while this mode is active. OCR runs in the browser: keep this page open."
+            ],
+            [
+              "Start / resume conversion",
+              "Converts only the current queue, without scanning or waiting for OCR. If classification is uncertain conservative quality is used; manual choices take precedence."
+            ],
+            [
+              "Process everything",
+              "Starts or resumes scanning, waits for all directories, completes pending OCR analyses, and only then starts conversion. A new scan may return the sequence to an earlier phase. It does not reset valid manual/OCR results or require every conversion to succeed. When all phases have ended (including terminal skips or errors), it automatically returns to Automatic mode, even if the browser was closed after OCR."
+            ]
+          ]
+        },
+        {
+          "title": "Management and resume",
+          "rows": [
+            [
+              "Pause everything",
+              "Pauses subsequent server cycles and stops OCR in the active tab; results and queues remain. An in-flight file might finish; interrupted assignments may expire after 10 minutes."
+            ],
+            [
+              "Resume current mode",
+              "Resumes the saved mode without restarting completed work. Also use it after closing and reopening the page: OCR does not start by itself."
+            ],
+            [
+              "Run one cycle",
+              "Requests one short server cycle for the current mode, within configured limits. Does not bypass pause or an OCR gate; does not start the OCR engine."
+            ],
+            [
+              "Retry conversions",
+              "After confirmation requeues all non-missing files, not just errors. Compatible copies may be reused. Retains OCR, manual choices and current mode; start conversion or resume Process everything as appropriate."
+            ],
+            [
+              "Automatic mode",
+              "Restores the original behavior: WP-Cron can scan and convert in the background without waiting for OCR. It does not run OCR automatically. Individual modes remain saved until you choose another; Process everything returns to Automatic when finished."
+            ]
+          ]
+        },
+        {
+          "title": "Status, progress and links",
+          "rows": [
+            [
+              "Current mode:",
+              "Shows the active program (Automatic, Scan only, OCR only, Conversion only or Process everything) and whether paused. Once Process everything finishes, it shows Automatic without pressing another button. While this tab is working, pause before choosing another program."
+            ],
+            [
+              "Last Process everything",
+              "Record of the last finished sequence: date, images, skipped files, conversion errors and OCR failures. Not the live total including new images. Appears after completion; does not mean every file was converted."
+            ],
+            [
+              "OCR progress",
+              "The current OCR task bar shows preparation or recognition of an individual file, not the overall percentage. Status contains language, path and number of saved recognition passes. Use the three top bars for overall progress."
+            ],
+            [
+              "Server limits",
+              "If load or disk space prevents a cycle, the center waits. Work uses short cycles with a shared lock; do not repeatedly restart actions."
+            ],
+            [
+              "WP-Cron",
+              "Allowed scan/conversion can continue via WP-Cron when the page is closed. The center also requests bounded cycles while open; WP-Cron may be delayed and requires a working cron when closed. OCR cannot run without the browser."
+            ],
+            [
+              "Open classification",
+              "Opens the catalog to review and manually correct images. Leaving while OCR is running interrupts it; resume when you return."
+            ],
+            [
+              "OCR settings and languages",
+              "Opens model configuration without starting analysis. Configure at least one language before Process everything or Start OCR."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "If you close the browser during Process everything, the server can finish scanning but will wait for OCR: it will not bypass the conversion gate. Reopen Bulk conversion and press Resume current mode. After a completed sequence the plugin returns to Automatic mode by itself. With automatic discovery enabled and WP-Cron working, new attachments and thumbnails are processed without waiting for OCR. Unclassified images use conservative configured quality (default JPEG 95). Subsequent OCR is optional and only processes missing or invalidated work."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "WebP classification",
+      "purpose": "The single visual catalog for OCR results, manual classification and conversion status. Start and pause OCR in Bulk conversion.",
+      "groups": [
+        {
+          "title": "Summary and access to operations center",
+          "rows": [
+            [
+              "OCR completed:",
+              "Summary of successful completed analyses versus discovered images when the screen loads. Failed counts images for which every recognition pass failed."
+            ],
+            [
+              "Go to operations center — Bulk conversion",
+              "Opens the operations center to start or resume OCR and manage other phases. Classification is for inspecting and correcting results, not loading the OCR engine."
+            ]
+          ]
+        },
+        {
+          "title": "Search and filters",
+          "rows": [
+            [
+              "Search path",
+              "Searches part of file path/name, not the OCR transcript."
+            ],
+            [
+              "All statuses",
+              "Shows all current images without a status filter."
+            ],
+            [
+              "OCR pending",
+              "Shows images with pending OCR (even if some languages have already been analyzed)."
+            ],
+            [
+              "OCR text",
+              "Automatic text-detected class, regardless of manual choice."
+            ],
+            [
+              "OCR uncertain",
+              "Automatic uncertain class, e.g. after recognition without sufficient evidence of text."
+            ],
+            [
+              "OCR failed",
+              "Filters fully failed OCR outcomes."
+            ],
+            [
+              "Manually classified",
+              "Shows only images with a manual class."
+            ],
+            [
+              "Converted",
+              "Shows successful conversion outcomes."
+            ],
+            [
+              "Skipped",
+              "Shows outcomes without a usable WebP copy."
+            ],
+            [
+              "Conversion errors",
+              "Shows conversion attempts ending in errors, separate from OCR errors."
+            ],
+            [
+              "Filter",
+              "Applies path and chosen status. The image count beside the button is the total number of matching results, not previews on this page."
+            ]
+          ]
+        },
+        {
+          "title": "Classification and bulk actions",
+          "rows": [
+            [
+              "Select page",
+              "Selects or clears file checkboxes on the current page (up to 24). Does not select all pages of the filtered catalog."
+            ],
+            [
+              "Use automatic classification",
+              "Clears the manual choice from selected images; automatic classification determines quality again in classified mode."
+            ],
+            [
+              "Photo without text",
+              "Marks a visually checked photo without lettering; uses photo quality 80 unless configured otherwise."
+            ],
+            [
+              "With text",
+              "Protects lettering, logos, infographics and posters; uses text quality 95 unless changed."
+            ],
+            [
+              "Uncertain",
+              "A conservative choice when uncertain; uses uncertain quality 95 unless changed."
+            ],
+            [
+              "Apply and queue",
+              "Applies the selected class to checked files and requeues them. Conversion runs in an eligible mode (Conversion only, Process everything after OCR or Automatic); Scan/OCR only do not start it. Originals are unchanged. Uniform mode keeps JPEG quality uniform."
+            ]
+          ]
+        },
+        {
+          "title": "Image cards and navigation",
+          "rows": [
+            [
+              "Preview and checkbox",
+              "Click the preview to open the original in a new tab; check the box by the path to select only that file. The root below the path identifies uploads, authorized theme or plugin."
+            ],
+            [
+              "Manual",
+              "Administrator-assigned class, or none. A manual selection always takes precedence over OCR."
+            ],
+            [
+              "Automatic",
+              "Engine-determined class and OCR state in parentheses: waiting, completed, failed. Uncertain does not mean the image definitely contains no text."
+            ],
+            [
+              "Conversion",
+              "Attempt state (waiting, converted, already WebP, skipped, error), followed by the reason if available."
+            ],
+            [
+              "OCR text",
+              "When present, expands recognized text with language code and confidence. Text may be incomplete or incorrect; it is not a certified transcript."
+            ],
+            [
+              "Page / Previous / Next",
+              "The page number indicates position within results, up to 24 files per page. Buttons appear when adjacent pages exist and retain search and filter."
+            ]
+          ]
+        },
+        {
+          "title": "Media library integration",
+          "rows": [
+            [
+              "e-Service WebP field",
+              "In WordPress attachment details, administrators can choose Automatic, Photo, With text or Uncertain and save the attachment; the choice applies to detected associated files, including thumbnails."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "OCR cannot certify the absence of text: blur, small lettering, decorative fonts or unselected languages may prevent recognition. Inspect visually before assigning the photo class."
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "OCR settings and languages",
+      "purpose": "Configure local recognition through Tesseract.js and WebAssembly. OCR languages are independent of the interface language.",
+      "groups": [
+        {
+          "title": "Recognition parameters",
+          "rows": [
+            [
+              "Tesseract LSTM models:",
+              "The catalog shows the available models (161 in this release). Selected files are downloaded from GitHub, verified and stored on the site; no paid OCR service is required."
+            ],
+            [
+              "Minimum confidence for detecting text",
+              "From 20 to 100, default 65. This is an OCR confidence-score threshold, not a certain probability of text. Lowering it may detect more lettering but increase false positives."
+            ],
+            [
+              "Maximum OCR image side, pixels",
+              "From 800 to 3000, default 2400. The browser resizes the temporary analysis copy; originals are unchanged. Larger values may help with small text but require more memory and time."
+            ]
+          ]
+        },
+        {
+          "title": "Model selection",
+          "rows": [
+            [
+              "Search language or code",
+              "Visually filters the list by language name or Tesseract code, e.g. ita, eng. Does not change existing selections."
+            ],
+            [
+              "Select all",
+              "Checks all available models, including those hidden by search. Use only if truly necessary: analysis time, downloads and disk usage increase."
+            ],
+            [
+              "Deselect all",
+              "Clears every selection, including those hidden by search. If saved with no languages, OCR cannot start until at least one is selected."
+            ],
+            [
+              "Select site / WPML / Polylang languages",
+              "Sets checkboxes from languages detected on the site and multilingual plugins. Check and add languages actually present in images; changes take effect after Save."
+            ],
+            [
+              "Checkbox, code, size and cached status",
+              "Each row is a selectable model. Code: file identifier. Size: expected download size. “cached”: verified model already available locally."
+            ],
+            [
+              "Save languages and configuration",
+              "Confirms parameters and selected models. If OCR configuration changes, invalidates previous results and requeues conversions; preserves manual choices and previously downloaded models."
+            ]
+          ]
+        },
+        {
+          "title": "Download and maintenance",
+          "rows": [
+            [
+              "Download saved selected models",
+              "Downloads models from the saved selection one at a time; displays progress or errors. Unsaved selections are not used. Missing models are also requested when you start OCR."
+            ],
+            [
+              "Delete cached models",
+              "After confirmation, deletes known local OCR models, even unselected ones. Does not reset results or classifications; models are downloaded again if needed. Avoid during downloads or analysis."
+            ],
+            [
+              "Reset OCR results (keeps manual classifications)",
+              "Clears previous OCR analyses and automatic classes and requeues conversion. Manual classes, original files and models remain. Start OCR again to repeat analysis."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "If a model cannot be downloaded, check free disk space, HTTPS access to GitHub and engine integrity in Diagnostics. Select necessary languages, not every model by default."
+      ]
+    },
+    {
+      "id": "compat",
+      "title": "Compatibility",
+      "purpose": "Independent adaptations for converted images and discovery of local resources. Enable gradually: compatibility must be checked on the actual site.",
+      "groups": [
+        {
+          "title": "Image delivery",
+          "rows": [
+            [
+              "Static and responsive markup: picture / source",
+              "Adapts eligible HTML markup to offer WebP with fallback, preserving srcset, sizes and attributes. Complex structures or incomplete responsive sets may keep originals."
+            ],
+            [
+              "WooCommerce adapter (variations)",
+              "Handles WooCommerce variation image data via the existing adapter. Test product/variation changes, zoom, gallery and thumbnail."
+            ],
+            [
+              "Lazy and slider attributes already in the markup",
+              "Adapts compatible local URLs in existing lazy-loader and slider attributes. Does not modify component code or animations."
+            ],
+            [
+              "Simple inline CSS backgrounds",
+              "Can replace eligible local URLs in simple style-attribute background declarations. Complex constructs may remain unchanged."
+            ],
+            [
+              "Compatible local CSS stylesheets (generated copies)",
+              "Generates a copy of a compatible local stylesheet with WebP references for eligible backgrounds. Original CSS is never edited. Test layout, cache and responsive rules."
+            ],
+            [
+              "Dynamic elements and simple backgrounds (may request the original before WebP)",
+              "Adapts elements added/changed in the DOM by JavaScript or AJAX; the browser may already have started requesting the original. Does not guarantee no duplicate requests."
+            ]
+          ]
+        },
+        {
+          "title": "Roots and paths",
+          "rows": [
+            [
+              "Scan the active theme and child theme",
+              "Includes authorized public assets in the active theme, child and parent theme. Does not edit theme files."
+            ],
+            [
+              "Scan active plugin directories",
+              "Includes authorized public assets from active plugins. Does not include arbitrary or external paths."
+            ],
+            [
+              "Private / excluded paths (one per line, relative to each authorized root)",
+              "Specify relative prefixes to exclude from analysis/delivery, e.g. private or assets/originals. One per line; do not enter URLs or absolute paths."
+            ],
+            [
+              "Save compatibility settings",
+              "Saves switches and exclusions; updates roots, starts a scan and invalidates relevant caches. Then check the frontend and purge any page/CDN caches."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Enfold, Elementor, Divi, Gutenberg, WPBakery, Revolution Slider and galleries can use different techniques. These are generic adaptations, not certification of every version. Check desktop/mobile, lazy loading, sliders, filters, variations, ALT and Network; disable only the problematic option. Set exclusions for private assets protected by custom access controls. Remote resources and unsupported formats remain original."
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "title": "Diagnostics and logs",
+      "purpose": "Identify hosting capabilities, skip reasons and recent errors. This is a read-only screen, not the complete WordPress log.",
+      "groups": [
+        {
+          "title": "Environment",
+          "rows": [
+            [
+              "PHP",
+              "PHP version actually used by the site. Useful when checking hosting compatibility."
+            ],
+            [
+              "Encoder Imagick",
+              "Shows whether Imagick is available; availability does not guarantee every format/image can be encoded."
+            ],
+            [
+              "Encoder GD WebP",
+              "Shows whether PHP exposes GD WebP encoding. Without suitable encoders conversion cannot succeed; OCR is independent of server encoders."
+            ],
+            [
+              "OCR engine files:",
+              "Integrity verified or missing/modified files: OCR can be blocked if bundled files do not match. Reinstall an intact official package."
+            ],
+            [
+              "WP-Cron",
+              "Event scheduled means planned, not necessarily running. Check Last cycle in Dashboard and hosting cron."
+            ],
+            [
+              "Cache",
+              "Server storage path for generated copies. Check write permissions and free space if issues occur; do not manually delete originals."
+            ]
+          ]
+        },
+        {
+          "title": "Reasons for skipped files",
+          "rows": [
+            [
+              "Count beside reason",
+              "Count of catalog records with that reason, including errors or missing files. May not equal the Dashboard Skipped total."
+            ],
+            [
+              "WebP is not smaller",
+              "The copy would not save bytes: the plugin uses the original. Not necessarily an error to fix."
+            ],
+            [
+              "Fidelity and transparency limits",
+              "An encoder or image may not allow the required result (e.g. animated PNG, unverifiable transparency or fidelity). The original is preferred."
+            ],
+            [
+              "Size or memory",
+              "Files too large, invalid or beyond memory limits, e.g. catalog guards of 20 MB and 12 megapixels. The original is retained."
+            ],
+            [
+              "Changed or missing file",
+              "A changed original needs rediscovery and refreshed results. A missing file is no longer used. Run a new scan if needed."
+            ],
+            [
+              "Encoder / cache errors",
+              "Possible causes: unavailable encoder, encoding error, invalid output, unwritable cache or failed atomic write. Check logs and hosting before Retry conversions."
+            ]
+          ]
+        },
+        {
+          "title": "Recent events",
+          "rows": [
+            [
+              "Date and description",
+              "Recent plugin events with date/time and reason. May be empty; not the complete PHP/JavaScript or hosting log. For persistent errors compare WordPress and server logs too."
+            ]
+          ]
+        },
+        {
+          "title": "Outcome reason reference",
+          "rows": [
+            [
+              "Cache is a symbolic link",
+              "The cache is not a safe ordinary directory; the plugin refuses the symbolic link. Check hosting configuration."
+            ],
+            [
+              "Invalid cached copy",
+              "An existing copy did not pass the required checks and is not served as valid WebP."
+            ],
+            [
+              "Invalid image or size limit",
+              "File format, header or dimensions do not meet conversion checks."
+            ],
+            [
+              "Memory limit",
+              "Estimated memory needed for decoding and encoding is too high for the available limit."
+            ],
+            [
+              "Animated PNG",
+              "Static conversion could lose animation: the original PNG remains."
+            ],
+            [
+              "Image fidelity could not be guaranteed",
+              "Conversion cannot guarantee preservation of required image properties, e.g. color profile, bit depth or orientation."
+            ],
+            [
+              "Encoder unavailable",
+              "No suitable WebP encoder is available on the host. Check GD/Imagick."
+            ],
+            [
+              "Invalid converted image",
+              "Generated file did not pass format or dimension checks; it is not used."
+            ],
+            [
+              "WebP is not smaller",
+              "The copy is not smaller than the original. Normal, intentional outcome."
+            ],
+            [
+              "Original changed",
+              "File changed during or after processing. A new attempt is required."
+            ],
+            [
+              "Atomic write failed",
+              "Safe move/save of the copy could not be completed. Check free space and permissions."
+            ],
+            [
+              "Lossless PNG transparency could not be verified",
+              "The plugin cannot prove exact transparency preservation; the PNG is retained."
+            ],
+            [
+              "Encoder error",
+              "An encoding exception or error prevented conversion."
+            ],
+            [
+              "Unsupported format or WebP is not smaller",
+              "Generic outcome: no usable copy created, due to format or insufficient savings."
+            ],
+            [
+              "File not found",
+              "Original missing from the authorized root or inaccessible."
+            ],
+            [
+              "Already WebP",
+              "The original is already WebP: no new copy needed. OCR may still analyze it."
+            ],
+            [
+              "Size limit",
+              "File exceeds converter limits."
+            ],
+            [
+              "Invalid image or memory limit",
+              "Decoding or resource estimate did not pass plugin guards."
+            ],
+            [
+              "Scan error",
+              "A problem occurred while reading directories. Check logs and accessibility."
+            ],
+            [
+              "Internal OCR error",
+              "An internal OCR processing error occurred. Reload, check logs and try resuming."
+            ]
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cache",
+      "title": "Cache management",
+      "purpose": "Maintain generated WebP copies and invalidate page caches. These are two different operations.",
+      "groups": [
+        {
+          "title": "Available actions",
+          "rows": [
+            [
+              "Clean up orphaned copies",
+              "Removes generated copies at least 7 days old that are no longer referenced by the catalog, after scanning finishes. Obsolete generated CSS caches may also be cleaned after 14 days. Work is bounded per cycle; it does not delete originals, OCR models or referenced copies."
+            ],
+            [
+              "Purge compatible page caches",
+              "Invokes detected purge mechanisms for compatible cache plugins. Does not delete WebP copies or OCR results. May not purge CDN, proxy or undetected plugin caches: purge those separately."
+            ],
+            [
+              "Last cleanup:",
+              "Number removed by the last cleanup, not bytes freed or total cached files. Zero can be normal when no copy is orphaned or old enough."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "After quality, classification or compatibility changes, wait for new conversions, purge page caches and check browser requests."
+      ]
+    },
+    {
+      "id": "language",
+      "title": "Language / Lingua",
+      "purpose": "Choose the language of e-Service WebP screens and this manual only.",
+      "groups": [
+        {
+          "title": "Controls",
+          "rows": [
+            [
+              "Current language:",
+              "Shows the language currently in use."
+            ],
+            [
+              "Interface language",
+              "Automatic (WordPress site language): Italian for an Italian WordPress site, English otherwise. Italiano forces Italian. English forces English."
+            ],
+            [
+              "Save language",
+              "Stores the plugin preference and updates menus, text and guide. Does not change general WordPress language, OCR languages, classes, catalog or conversions."
+            ]
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "guide",
+      "title": "User guide",
+      "purpose": "The built-in manual, available without external connections in the same language as the plugin.",
+      "groups": [
+        {
+          "title": "How to use",
+          "rows": [
+            [
+              "Search the guide",
+              "Filters chapters and contents by typed words, including accent-insensitive matching. Does not search photos or the OCR catalog."
+            ],
+            [
+              "Show all",
+              "Clears search and displays every chapter; Escape in the search field also clears it."
+            ],
+            [
+              "Manual contents",
+              "Click a topic to jump to its chapter. Back to contents returns to the guide start."
+            ],
+            [
+              "Open screen",
+              "Opens the relevant admin page without running its commands."
+            ],
+            [
+              "Enlarge screenshot",
+              "Click the image or link to open the example screenshot at original size in a new tab."
+            ]
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting and final checks",
+      "purpose": "How to interpret common situations and verify real results without changing originals or theme.",
+      "groups": [
+        {
+          "title": "What to do if…",
+          "rows": [
+            [
+              "The queue is not shrinking",
+              "Check whether scanning is still active, the worker is paused, load/disk limits apply or cron is stale. More than 256 MiB free is required when disk space can be measured. Check the current mode: Scan only and OCR only do not convert; Process everything waits for OCR. Resume if paused; try one cycle and check the last cycle. Do not constantly restart scanning."
+            ],
+            [
+              "OCR is not progressing",
+              "Select and save at least one language, check models, start/resume from Bulk conversion and leave the page open. Avoid multiple OCR tabs; after interruption allow the assignment to expire."
+            ],
+            [
+              "Progress bars go backwards",
+              "New originals or thumbnails increase totals. File, class or configuration changes can require reprocessing. This does not mean originals were deleted."
+            ],
+            [
+              "Many images skipped",
+              "Check reasons in Diagnostics. If WebP would be larger or cannot preserve fidelity/transparency, retaining originals is intentional. Do not reduce text quality merely to force WebP."
+            ],
+            [
+              "The site still shows JPG/PNG",
+              "Check the copy is Converted and Serve WebP on the site is enabled. Check compatibility, fallback, exclusions, page/CDN caches and the URL actually requested. Remote resources or complex cases may retain originals."
+            ],
+            [
+              "Verify with Network",
+              "Open browser developer tools → Network; temporarily disable browser cache and reload. Filter Img; inspect URL, Content-Type image/webp, HTTP status, transferred size and absence of duplicate requests where possible. Repeat at different widths and after gallery interactions."
+            ],
+            [
+              "Changed layout or slider",
+              "Disable the suspected adaptation under Compatibility, purge caches and retest. If necessary turn off Serve WebP on the site to return to original delivery without losing the catalog."
+            ],
+            [
+              "Rolling back a version",
+              "Before updating retain the previous ZIP and a database/file backup. If needed disable WebP delivery, restore a compatible previous version and use the coordinated backup for schema changes. Do not uninstall for a routine update."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Scope: single-site WordPress; JPEG/PNG/WebP in the authorized catalog. Not a promise to convert GIF, SVG, AVIF or remote assets, nor universal compatibility without site-specific testing."
+      ]
+    }
+  ]
+}

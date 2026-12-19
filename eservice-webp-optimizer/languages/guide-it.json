@@ -1,0 +1,907 @@
+{
+  "intro": "Il manuale operativo di e-Service WebP Optimizer. Dalla prima scansione alla verifica delle immagini servite: consulta le schermate, il significato dei dati e l’effetto di ogni comando.",
+  "screenshots": "Le immagini sono screenshot reali dell’interfaccia in un sito WordPress di collaudo con dati dimostrativi. I valori sul tuo sito saranno diversi; alcuni pulsanti e messaggi compaiono solo in determinati stati. Clicca su uno screenshot per ingrandirlo.",
+  "search": "Cerca nella guida",
+  "placeholder": "Es. OCR, qualità, cache…",
+  "reset": "Mostra tutto",
+  "none": "Nessun capitolo corrisponde alla ricerca.",
+  "found": "Capitoli trovati: {0}",
+  "index": "Indice del manuale",
+  "open": "Apri schermata",
+  "back": "Torna all’indice",
+  "image": "Schermata di esempio",
+  "zoom": "Ingrandisci screenshot",
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Da dove iniziare",
+      "purpose": "Una procedura pratica per configurare il plugin e capire quando ha davvero concluso il lavoro.",
+      "groups": [
+        {
+          "title": "Prima configurazione",
+          "rows": [
+            [
+              "Installa o aggiorna",
+              "Esegui un backup di database e file. Carica lo ZIP da Plugin → Aggiungi nuovo → Carica plugin; in aggiornamento sostituisci la versione esistente, senza disinstallarla."
+            ],
+            [
+              "Impostazioni generali",
+              "Mantieni inizialmente qualità 80 per fotografie confermate e 95 per testo, dubbie e OCR fallito; PNG lossless quando possibile."
+            ],
+            [
+              "Impostazioni OCR e lingue",
+              "Seleziona le lingue effettivamente presenti nelle immagini e salva; scarica i modelli oppure lascia che vengano scaricati all’avvio OCR."
+            ],
+            [
+              "Compatibilità",
+              "Attiva gli adattamenti utili per il tuo sito, uno alla volta se hai temi o gallerie particolari."
+            ]
+          ]
+        },
+        {
+          "title": "Flusso di lavoro",
+          "rows": [
+            [
+              "Elabora tutto",
+              "È il percorso consigliato. Da Conversione massiva premi Elabora tutto. Il plugin esegue scansione → OCR → conversione senza passare a un’altra schermata; attendi ogni fase. Lascia aperta la pagina per l’OCR. Al termine ripristina automaticamente la modalità Automatica."
+            ],
+            [
+              "1. Scansiona",
+              "Se preferisci lavorare per fasi, premi Scansiona / riprendi scansione in Conversione massiva. WordPress individua JPEG, PNG e WebP nelle radici autorizzate senza avviare OCR né conversione."
+            ],
+            [
+              "2. Analizza",
+              "Dalla stessa schermata premi Avvia / riprendi OCR. Analizza il catalogo corrente e conserva i risultati; la conversione resta separata. Il browser amministrativo deve rimanere aperto."
+            ],
+            [
+              "3. Conferma",
+              "Apri WebP classificazione per controllare immagini dubbie, loghi e scritte; assegna una classe manuale quando serve. La classe manuale prevale e accoda la conversione."
+            ],
+            [
+              "4. Converti",
+              "Torna al centro operativo e premi Avvia / riprendi conversione. Converte la coda attuale senza attendere ulteriori OCR. Se usi Elabora tutto, la conversione parte automaticamente quando OCR è concluso."
+            ],
+            [
+              "5. Verifica",
+              "Dashboard: scansione, OCR e conversione concluse; controlla gli errori. Svuota le cache pagina e verifica nel browser le richieste WebP e il layout."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Gli originali restano sempre sul disco. I modelli OCR vengono scaricati, ma fotografie e testo riconosciuto non sono inviati a servizi OCR esterni."
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard",
+      "purpose": "Il riepilogo complessivo del catalogo, le statistiche e le tre fasi di avanzamento aggiornate automaticamente.",
+      "groups": [
+        {
+          "title": "Riquadri statistici",
+          "rows": [
+            [
+              "Individuate",
+              "Numero di file immagine distinti nel catalogo corrente, non di allegati WordPress. Originali, miniature e file già WebP contano separatamente; aumenta durante la scansione."
+            ],
+            [
+              "OCR completato",
+              "Immagini per cui sono terminate le analisi nelle lingue selezionate e almeno una è riuscita; non significa necessariamente presenza di testo."
+            ],
+            [
+              "OCR fallito",
+              "Immagini per cui tutte le analisi previste sono fallite. Si usa la qualità prudente dedicata se non c’è una scelta manuale."
+            ],
+            [
+              "Manuali",
+              "Immagini con classificazione scelta dall’amministratore. Questo contatore può sovrapporsi a OCR e conversione."
+            ],
+            [
+              "Con testo (OCR)",
+              "Immagini in cui l’analisi automatica ha rilevato testo sopra la soglia prevista. Non indica necessariamente la classe effettiva, se è presente una scelta manuale."
+            ],
+            [
+              "Convertite",
+              "Immagini con esito di conversione riuscito e copia WebP valida più leggera; non prova che tutte le pagine stiano già servendo tale copia."
+            ],
+            [
+              "Scartate",
+              "Tentativi conclusi senza una copia utilizzabile, per dimensione, fedeltà o limiti tecnici. L’originale resta disponibile. Vedi Diagnostica e log."
+            ],
+            [
+              "In coda di conversione",
+              "File in attesa di un ciclo, incluso l’eventuale file in lavorazione. Non sono tutti in conversione simultanea."
+            ],
+            [
+              "Errori",
+              "Tentativi di conversione terminati con errore. Verifica motivo ed encoder, poi riprova. Non include il contatore separato OCR fallito."
+            ],
+            [
+              "Risparmio potenziale",
+              "Somma della differenza tra dimensioni degli originali e delle copie convertite. Non è spazio liberato su disco né traffico misurato: gli originali vengono conservati."
+            ]
+          ]
+        },
+        {
+          "title": "Barre e messaggi di avanzamento",
+          "rows": [
+            [
+              "Scansione dei file",
+              "Cartelle visitate / cartelle note (visitate + coda). Il denominatore cresce mentre si scoprono sottocartelle; tanto il numero quanto la percentuale sono provvisori. Una scansione precedente all’aggiornamento può avere conteggio parziale. Quando conclusa, nessuna directory resta in coda."
+            ],
+            [
+              "Analisi OCR",
+              "(OCR riuscite + fallite) / immagini individuate. Dettaglio: riuscite, fallite, in attesa e assegnate. Assegnata non garantisce lavoro attivo: se il browser si chiude la riserva può durare fino a 10 minuti."
+            ],
+            [
+              "Conversione WebP",
+              "(Convertite + già WebP + scartate + errori) / immagini individuate. 100% significa tentativi conclusi, non 100% immagini trasformate. Il dettaglio distingue coda e file in lavorazione."
+            ],
+            [
+              "Stati e colori",
+              "Verde: completato; blu: attività o attesa; avvisi in giallo: sospensione, limiti o esiti con errori. Leggi anche il testo: “Fase non selezionata” indica una fase bloccata dalla modalità corrente; “In attesa dell’OCR” indica il vincolo di Elabora tutto. “In attesa del ciclo”, “Lingue non selezionate”, “Analisi assegnate”, “Non avviata” e “Conclusa con errori” non indicano la stessa cosa."
+            ],
+            [
+              "Tempo residuo",
+              "Stima indicativa basata su progressi realmente osservati e su un totale stabile. Se manca velocità misurata o il processo si ferma, non viene fornita una previsione affidabile."
+            ],
+            [
+              "Ultimo ciclo:",
+              "Data e ora dell’ultimo ciclo, stato del worker ed eventuale avviso WP-Cron. Se assente o non recente con coda presente, controlla il cron."
+            ],
+            [
+              "Aggiornamento automatico ogni 10 secondi",
+              "La pagina visibile aggiorna contatori e barre senza avviare OCR o conversioni. Se la sessione scade, ricarica; in caso di errore viene mostrato l’ultimo stato disponibile."
+            ],
+            [
+              "Quando ha finito?",
+              "Dopo Elabora tutto, il riepilogo “Elabora tutto completato. Modalità automatica ripristinata” (o l’avviso con errori) conferma la conclusione e il ritorno automatico. Il riepilogo “Scansione, OCR e conversione completati” conferma tutte e tre le fasi. “Scansione e conversione completate. OCR ancora da completare” significa che manca l’OCR. Se dice di verificare errori, apri Diagnostica."
+            ]
+          ]
+        },
+        {
+          "title": "Pulsanti",
+          "rows": [
+            [
+              "Apri classificazione",
+              "Apre la pagina di classificazione. Non avvia automaticamente OCR."
+            ],
+            [
+              "Apri centro operativo",
+              "Apre Conversione massiva con tutti i comandi: singole fasi o Elabora tutto. Non avvia un’attività da solo."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "I contatori OCR, manuali e conversione descrivono lo stesso catalogo da prospettive diverse: non sommarli per ottenere il totale. Durante la scansione i totali possono aumentare, e dopo una riclassificazione una barra può tornare indietro."
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Impostazioni generali",
+      "purpose": "Controlla come vengono individuate, convertite e servite le immagini, e quante risorse server utilizzare.",
+      "groups": [
+        {
+          "title": "Interruttori e modalità",
+          "rows": [
+            [
+              "Offri WebP nel sito",
+              "Se attivo, il frontend può usare copie idonee attraverso gli adattamenti abilitati. Se spento il plugin non sostituisce le risorse nel sito: non cancella le copie e non arresta la coda."
+            ],
+            [
+              "Individua automaticamente nuovi allegati",
+              "Accoda nuovi originali e miniature rilevati tramite gli eventi della libreria media. Non avvia OCR per i visitatori."
+            ],
+            [
+              "Accoda immagini locali individuate nel markup (senza OCR)",
+              "Può richiedere nuova scansione quando il markup rivela una risorsa locale non catalogata, entro le radici autorizzate. Non analizza OCR durante la visita."
+            ],
+            [
+              "Modalità",
+              "Classificata: qualità JPEG scelta in base alla classe manuale o automatica, con impostazione dubbia se non definita. Uniforme: usa lo stesso valore testo/uniforme per tutti i JPEG; le classi restano memorizzate."
+            ]
+          ]
+        },
+        {
+          "title": "Qualità WebP (1–100)",
+          "rows": [
+            [
+              "Fotografia senza testo",
+              "Valore predefinito 80. Riservato alle fotografie confermate manualmente; non viene attribuito automaticamente per assenza di testo riconosciuto."
+            ],
+            [
+              "Immagine con testo / uniforme",
+              "Predefinito 95: maggiore tutela della leggibilità. In modalità uniforme vale anche per le altre immagini JPEG."
+            ],
+            [
+              "Immagine dubbia",
+              "Predefinito 95. Per immagini senza classificazione certa o con OCR senza testo sufficientemente affidabile."
+            ],
+            [
+              "OCR fallito",
+              "Predefinito 95. Qualità prudente quando l’OCR fallisce e non esiste una classe manuale."
+            ],
+            [
+              "PNG: lossless",
+              "Conversione senza perdita quando l’encoder e l’immagine lo consentono; trasparenza e fedeltà sono protette, altrimenti si mantiene l’originale. WebP più pesanti non vengono serviti."
+            ]
+          ]
+        },
+        {
+          "title": "Prestazioni e salvataggio",
+          "rows": [
+            [
+              "File per ciclo",
+              "Da 1 a 12, predefinito 12. È il massimo per ciclo breve, non un numero di processi contemporanei. Tempo, limiti e carico possono ridurlo."
+            ],
+            [
+              "Soglia di carico server",
+              "Da 1 a 64, predefinito 64, incrementi 0,5. È la soglia del load average del server, non una percentuale CPU. Se troppo carico o con disco insufficiente, i cicli aspettano."
+            ],
+            [
+              "Salva impostazioni",
+              "Salva e rimette in coda le conversioni del catalogo non mancanti, riutilizzando eventuali copie valide compatibili. Conserva OCR, classi manuali e originali."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Qualità elevata non garantisce un file più piccolo: uno scarto per dimensione è normale. Se il sito ha problemi di carico, riduci gradualmente il batch e la soglia e controlla la Dashboard."
+      ]
+    },
+    {
+      "id": "bulk",
+      "title": "Conversione massiva",
+      "purpose": "È il centro operativo unico. Qui scegli scansione, OCR e conversione separatamente, oppure l’intera sequenza. Le barre hanno lo stesso significato della Dashboard.",
+      "groups": [
+        {
+          "title": "Quattro comandi principali",
+          "rows": [
+            [
+              "Scansiona / riprendi scansione",
+              "Se una scansione è in corso riprende la coda; altrimenti ne avvia una nuova. Individua file aggiunti, modificati o mancanti, mantiene risultati compatibili, sospende la conversione e non avvia OCR."
+            ],
+            [
+              "Avvia / riprendi OCR",
+              "Analizza tutte le immagini individuate, incluse convertite e scartate, per le lingue salvate. Non riscansiona né converte mentre questa modalità è attiva. OCR nel browser: lascia questa pagina aperta."
+            ],
+            [
+              "Avvia / riprendi conversione",
+              "Converte soltanto la coda attuale, senza eseguire scansione o attendere OCR. Se manca una classificazione certa si usa la qualità prudente; le scelte manuali prevalgono."
+            ],
+            [
+              "Elabora tutto",
+              "Avvia o riprende una scansione, attende che le directory siano esaurite, completa le analisi OCR pendenti e soltanto allora avvia la conversione. Una nuova scansione può riportare la sequenza a una fase precedente. Non azzera risultati manuali/OCR già validi né pretende di convertire tutti i file con successo. Quando tutte le fasi sono concluse (anche con scarti o errori terminali), torna automaticamente in modalità Automatica, anche se il browser è stato chiuso dopo l’OCR."
+            ]
+          ]
+        },
+        {
+          "title": "Gestione e ripresa",
+          "rows": [
+            [
+              "Sospendi tutto",
+              "Sospende i successivi cicli server e interrompe l’OCR nella scheda attiva; i risultati e le code restano. Un file già in lavorazione potrebbe concludersi; assegnazioni interrotte possono scadere dopo 10 minuti."
+            ],
+            [
+              "Riprendi modalità corrente",
+              "Riprende la modalità memorizzata senza ricominciare il lavoro salvato. Usala anche dopo avere chiuso e riaperto la pagina: l’OCR non si avvia da solo."
+            ],
+            [
+              "Esegui un ciclo",
+              "Richiede un singolo ciclo breve server della modalità corrente, nei limiti configurati. Non aggira sospensione o attesa OCR; non avvia il motore OCR."
+            ],
+            [
+              "Riprova conversioni",
+              "Dopo conferma riaccoda tutte le immagini non mancanti, non soltanto gli errori. Le copie compatibili possono essere riutilizzate. Mantiene OCR, scelte manuali e modalità attuale; avvia la conversione oppure riprendi Elabora tutto quando opportuno."
+            ],
+            [
+              "Modalità automatica",
+              "Ripristina il comportamento originario: WP-Cron può scansionare e convertire in background senza attendere OCR. Non esegue OCR automaticamente. Le modalità singole restano memorizzate finché non ne scegli un’altra; Elabora tutto torna automaticamente ad Automatica al termine."
+            ]
+          ]
+        },
+        {
+          "title": "Stato, avanzamento e collegamenti",
+          "rows": [
+            [
+              "Modalità corrente:",
+              "Mostra il programma attivo (Automatica, Solo scansione, Solo OCR, Solo conversione o Elabora tutto) ed eventuale sospensione. Quando Elabora tutto termina, indica Automatica senza bisogno di premere altri pulsanti. Durante una lavorazione nella scheda, sospendi prima di scegliere un altro programma."
+            ],
+            [
+              "Ultimo Elabora tutto",
+              "Registro dell’ultima sequenza conclusa: data, immagini, scarti, errori conversione e OCR falliti. Non è il totale live delle nuove immagini. Compare solo dopo un completamento; non indica che tutti i file sono stati convertiti."
+            ],
+            [
+              "Avanzamento OCR",
+              "La barra del lavoro OCR corrente indica preparazione o riconoscimento del singolo file, non la percentuale complessiva. Messaggio con lingua, percorso e numero di riconoscimenti salvati. Per il totale usa le tre barre in alto."
+            ],
+            [
+              "Limiti del server",
+              "Se carico o spazio disco non consentono un ciclo, il centro attende. Il lavoro usa cicli brevi con lock condiviso; non rilanciare continuamente le azioni."
+            ],
+            [
+              "WP-Cron",
+              "Scansione e conversione consentite possono continuare via WP-Cron a pagina chiusa. Il centro richiede cicli limitati anche dalla pagina aperta; WP-Cron può essere ritardato e a pagina chiusa richiede un cron funzionante. OCR non gira senza il browser."
+            ],
+            [
+              "Apri classificazione",
+              "Apre il catalogo per verificare e correggere manualmente le immagini. Se l’OCR è in corso, lasciando la pagina si interrompe; riprendi al ritorno."
+            ],
+            [
+              "Impostazioni OCR e lingue",
+              "Apre la configurazione dei modelli, senza avviare analisi. Configura almeno una lingua prima di Elabora tutto o Avvia OCR."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Se chiudi il browser durante Elabora tutto, il server può finire la scansione ma attenderà l’OCR: non aggira il blocco di conversione. Riapri Conversione massiva e premi Riprendi modalità corrente. Dopo una sequenza conclusa il plugin torna da solo in modalità Automatica. Con individuazione automatica attiva e WP-Cron funzionante, elaborerà gli allegati nuovi e le miniature senza attendere OCR. Le immagini non ancora classificate usano la qualità prudenziale configurata (95 JPEG predefinita). L’OCR successivo è facoltativo e riguarda solo lavoro mancante o invalidato."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "WebP classificazione",
+      "purpose": "È il catalogo visivo unico per risultati OCR, classificazione manuale e stato della conversione. L’avvio e la sospensione dell’OCR sono in Conversione massiva.",
+      "groups": [
+        {
+          "title": "Riepilogo e accesso al centro operativo",
+          "rows": [
+            [
+              "OCR completate:",
+              "Riepilogo delle analisi concluse con successo sul totale delle immagini individuate al caricamento. Fallite indica tutte le analisi non riuscite per una stessa immagine."
+            ],
+            [
+              "Vai al centro operativo — Conversione massiva",
+              "Apre il centro operativo, dal quale avviare o riprendere OCR e gestire le altre fasi. La classificazione serve a consultare e correggere i risultati, non a caricare il motore OCR."
+            ]
+          ]
+        },
+        {
+          "title": "Ricerca e filtri",
+          "rows": [
+            [
+              "Cerca percorso",
+              "Cerca una parte del percorso/nome del file, non il testo OCR."
+            ],
+            [
+              "Tutti gli stati",
+              "Mostra tutte le immagini correnti, senza filtro sullo stato."
+            ],
+            [
+              "OCR da fare",
+              "Mostra immagini con OCR in attesa (anche se alcune lingue sono già state elaborate)."
+            ],
+            [
+              "OCR testo",
+              "Classe automatica con testo rilevato, a prescindere dalla scelta manuale."
+            ],
+            [
+              "OCR dubbia",
+              "Classe automatica dubbia, ad esempio dopo riconoscimento senza evidenza sufficiente di testo."
+            ],
+            [
+              "OCR fallito",
+              "Filtra gli esiti OCR completamente falliti."
+            ],
+            [
+              "Manuali",
+              "Mostra solo immagini con classe manuale impostata."
+            ],
+            [
+              "Convertite",
+              "Mostra esiti di conversione riusciti."
+            ],
+            [
+              "Scartate",
+              "Mostra gli esiti senza copia WebP utilizzabile."
+            ],
+            [
+              "Errori conversione",
+              "Mostra tentativi di conversione terminati con errore, separati dagli errori OCR."
+            ],
+            [
+              "Filtra",
+              "Applica percorso e stato scelti. Il numero di immagini accanto al pulsante è il totale dei risultati, non il numero di anteprime nella pagina."
+            ]
+          ]
+        },
+        {
+          "title": "Classificazione e operazioni massive",
+          "rows": [
+            [
+              "Seleziona pagina",
+              "Seleziona o deseleziona le caselle dei file visibili nella pagina corrente (massimo 24). Non seleziona tutte le pagine del catalogo filtrato."
+            ],
+            [
+              "Usa classificazione automatica",
+              "Rimuove la scelta manuale dalle immagini selezionate; la classe automatica torna a decidere la qualità in modalità classificata."
+            ],
+            [
+              "Fotografia senza testo",
+              "Indica una fotografia visivamente verificata senza scritte; usa qualità foto 80 salvo configurazione diversa."
+            ],
+            [
+              "Con testo",
+              "Protegge scritte, loghi, infografiche, locandine; usa qualità testo 95 salvo modifica."
+            ],
+            [
+              "Dubbia",
+              "Scelta prudente se non sei certo; usa qualità dubbia 95 salvo modifica."
+            ],
+            [
+              "Applica e accoda",
+              "Applica la classe scelta ai file selezionati e li rimette in coda. La conversione parte con una modalità che la consente (Solo conversione, Elabora tutto dopo OCR o Automatica); Solo scansione/OCR non la avviano. Gli originali non cambiano. In modalità uniforme la qualità JPEG resta uniforme."
+            ]
+          ]
+        },
+        {
+          "title": "Schede immagine e navigazione",
+          "rows": [
+            [
+              "Anteprima e casella",
+              "Clic sull’immagine per aprire il file originale in una nuova scheda; spunta la casella accanto al percorso per scegliere solo quel file. La radice sotto il percorso indica uploads, tema o plugin autorizzato."
+            ],
+            [
+              "Manuale",
+              "Classe imposta dall’amministratore, oppure non impostata. Una selezione manuale prevale sempre sull’esito OCR."
+            ],
+            [
+              "Automatica",
+              "Classe identificata dal motore e stato OCR tra parentesi: in attesa, completato, fallito. La classe dubbia non significa che l’immagine sia certamente senza testo."
+            ],
+            [
+              "Conversione",
+              "Stato del tentativo (in attesa, convertita, già WebP, scartata, errore), seguito dal motivo quando disponibile."
+            ],
+            [
+              "Testo OCR",
+              "Se presente, espande il testo riconosciuto e mostra codice lingua e confidenza. Il testo può essere incompleto o inesatto; non è una trascrizione certificata."
+            ],
+            [
+              "Pagina / Precedente / Successiva",
+              "Il numero di pagina indica la posizione tra i risultati, fino a 24 file per pagina. I pulsanti compaiono quando esiste la pagina adiacente e mantengono ricerca e filtro."
+            ]
+          ]
+        },
+        {
+          "title": "Integrazione con la libreria media",
+          "rows": [
+            [
+              "Campo e-Service WebP",
+              "Nel dettaglio allegato WordPress, gli amministratori possono scegliere Automatica, Fotografia, Con testo o Dubbia e salvare l’allegato; la scelta viene applicata ai file associati individuabili, incluse miniature."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "L’OCR non può certificare l’assenza di testo: immagine poco nitida, scritte piccole, caratteri decorativi o lingue non selezionate possono impedire il riconoscimento. Verifica visivamente prima di assegnare la classe fotografia."
+      ]
+    },
+    {
+      "id": "ocr",
+      "title": "Impostazioni OCR e lingue",
+      "purpose": "Configura il riconoscimento locale tramite Tesseract.js e WebAssembly. Le lingue OCR sono indipendenti dalla lingua dell’interfaccia.",
+      "groups": [
+        {
+          "title": "Parametri di riconoscimento",
+          "rows": [
+            [
+              "Modelli Tesseract LSTM:",
+              "Il catalogo riporta il numero di modelli disponibili (161 in questa release). I file selezionati vengono scaricati da GitHub, verificati e conservati sul sito; non richiede un servizio OCR a pagamento."
+            ],
+            [
+              "Confidenza minima per segnalare testo",
+              "Da 20 a 100, predefinito 65. È una soglia del punteggio OCR, non probabilità certa di presenza di testo. Abbassarla può trovare più scritte ma aumentare falsi positivi."
+            ],
+            [
+              "Lato massimo OCR, pixel",
+              "Da 800 a 3000, predefinito 2400. Il browser ridimensiona la copia temporanea usata per analisi; l’originale non cambia. Valori maggiori possono aiutare con testo piccolo ma richiedono più memoria e tempo."
+            ]
+          ]
+        },
+        {
+          "title": "Selezione dei modelli",
+          "rows": [
+            [
+              "Cerca lingua o codice",
+              "Filtra visivamente la lista per nome della lingua o codice Tesseract, es. ita, eng. Non modifica le selezioni già effettuate."
+            ],
+            [
+              "Seleziona tutte",
+              "Spunta tutti i modelli disponibili, anche quelli nascosti dal filtro. Usalo solo se davvero necessario: tempi di analisi, download e spazio aumentano."
+            ],
+            [
+              "Deseleziona tutte",
+              "Toglie tutte le spunte, anche nascoste dal filtro. Se salvi senza lingue, non potrai avviare l’OCR finché non ne selezioni almeno una."
+            ],
+            [
+              "Seleziona lingue sito / WPML / Polylang",
+              "Imposta le spunte in base alle lingue rilevate dal sito e dai plugin multilingue. Verifica e integra le lingue delle immagini; le modifiche sono effettive solo dopo Salva."
+            ],
+            [
+              "Casella, codice, dimensione e in cache",
+              "Ogni riga rappresenta un modello selezionabile. Codice: identificativo del file. Dimensione: spazio previsto per download. “in cache”: modello già verificato e disponibile localmente."
+            ],
+            [
+              "Salva lingue e configurazione",
+              "Conferma i parametri e i modelli selezionati. Se cambia la configurazione OCR, invalida i precedenti risultati e accoda nuovamente le conversioni; conserva le scelte manuali e i modelli già scaricati."
+            ]
+          ]
+        },
+        {
+          "title": "Download e manutenzione",
+          "rows": [
+            [
+              "Scarica modelli selezionati salvati",
+              "Scarica uno alla volta i modelli della selezione già salvata; mostra l’avanzamento o l’errore. Le spunte non ancora salvate non vengono usate. I modelli mancanti vengono richiesti anche quando avvii OCR."
+            ],
+            [
+              "Elimina modelli in cache",
+              "Dopo conferma, elimina i modelli OCR locali noti, anche non selezionati. Non azzera i risultati OCR o le classificazioni; saranno riscaricati se necessari. Non usarlo durante un download o analisi."
+            ],
+            [
+              "Azzera risultati OCR (mantiene le scelte manuali)",
+              "Rimuove le analisi OCR precedenti e le classi automatiche e rimette le conversioni in coda. Le classi manuali, i file originali e i modelli restano. Avvia un nuovo OCR se desideri ripetere l’analisi."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Se un modello non si scarica, verifica spazio libero, HTTPS verso GitHub e integrità del motore in Diagnostica. Seleziona le lingue necessarie, non tutte per abitudine."
+      ]
+    },
+    {
+      "id": "compat",
+      "title": "Compatibilità",
+      "purpose": "Adattamenti indipendenti per le immagini già convertite e per la scoperta delle risorse locali. Attivali gradualmente: la compatibilità va verificata sul sito concreto.",
+      "groups": [
+        {
+          "title": "Erogazione delle immagini",
+          "rows": [
+            [
+              "Markup statico e responsive: picture / source",
+              "Adatta il markup HTML idoneo per offrire WebP con fallback, conservando srcset, sizes e attributi. Se una struttura è complessa o il set responsive incompleto può mantenere gli originali."
+            ],
+            [
+              "Adattatore WooCommerce della beta (variazioni)",
+              "Gestisce i dati immagine delle variazioni WooCommerce tramite l’adattatore esistente. Verifica cambio prodotto/variazione, zoom, galleria e miniatura."
+            ],
+            [
+              "Attributi lazy e slider già presenti nel markup",
+              "Adatta URL locali compatibili negli attributi già presenti dei lazy loader e slider. Non modifica il codice o le animazioni dei componenti."
+            ],
+            [
+              "Sfondi CSS inline semplici",
+              "Può sostituire URL locali convertibili dentro dichiarazioni di sfondo semplici negli attributi style. Costrutti complessi possono rimanere invariati."
+            ],
+            [
+              "Fogli CSS locali compatibili (copie generate)",
+              "Genera una copia del foglio locale compatibile con riferimenti WebP per gli sfondi idonei. Nessun CSS originale è modificato. Verifica layout, cache e regole responsive."
+            ],
+            [
+              "Elementi dinamici e sfondi semplici (può causare richiesta originale prima del WebP)",
+              "Adatta elementi aggiunti/modificati nel DOM da JavaScript o AJAX; il browser potrebbe avere già iniziato la richiesta originale. Non garantisce l’assenza di richieste doppie."
+            ]
+          ]
+        },
+        {
+          "title": "Radici e percorsi",
+          "rows": [
+            [
+              "Scansiona tema attivo e child",
+              "Comprende risorse pubbliche autorizzate del tema attivo, tema figlio e genitore. Non modifica i file del tema."
+            ],
+            [
+              "Scansiona directory dei plugin attivi",
+              "Include risorse pubbliche autorizzate di plugin attivi. Non include percorsi arbitrari o esterni."
+            ],
+            [
+              "Percorsi privati / da escludere (uno per riga, relativo a ciascuna radice autorizzata)",
+              "Indica prefissi relativi da non analizzare/servire, ad es. private oppure assets/originals. Una riga per percorso; non inserire URL o percorsi assoluti."
+            ],
+            [
+              "Salva compatibilità",
+              "Salva gli interruttori e le esclusioni; aggiorna le radici, avvia una scansione e invalida le cache pertinenti. Poi verifica frontend e svuota eventuali cache di pagina/CDN."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Enfold, Elementor, Divi, Gutenberg, WPBakery, Revolution Slider e le gallerie possono usare tecniche diverse. Questi adattamenti sono generici, non una certificazione di ogni versione. Controlla desktop/mobile, lazy loading, slider, filtri, varianti, ALT e Network; disattiva solo l’opzione problematica. Imposta percorsi di esclusione per risorse riservate protette da sistemi di accesso personalizzati. Risorse remote e formati non supportati restano originali."
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "title": "Diagnostica e log",
+      "purpose": "Identifica capacità dell’hosting, motivi di scarto ed errori recenti. È una schermata di consultazione, non un log completo di WordPress.",
+      "groups": [
+        {
+          "title": "Ambiente",
+          "rows": [
+            [
+              "PHP",
+              "Versione PHP effettivamente usata dal sito. Utile per verificare la compatibilità dell’hosting."
+            ],
+            [
+              "Encoder Imagick",
+              "Indica se l’estensione Imagick è disponibile; la presenza non garantisce che ogni formato/immagine possa essere codificato."
+            ],
+            [
+              "Encoder GD WebP",
+              "Indica se PHP espone la funzione di conversione GD WebP. Se mancano encoder idonei, la conversione non riesce; OCR è indipendente dagli encoder server."
+            ],
+            [
+              "File motore OCR:",
+              "Integrità verificata oppure file mancanti/alterati: l’OCR può essere bloccato se i file distribuiti non corrispondono. Reinstalla un pacchetto ufficiale integro."
+            ],
+            [
+              "WP-Cron",
+              "Evento presente significa pianificato, non necessariamente eseguito. Verifica Ultimo ciclo nella Dashboard e il cron dell’hosting."
+            ],
+            [
+              "Cache",
+              "Percorso di archiviazione delle copie generate sul server. Controlla permessi di scrittura e spazio disco in caso di problemi; non cancellare manualmente gli originali."
+            ]
+          ]
+        },
+        {
+          "title": "Motivazioni degli scarti",
+          "rows": [
+            [
+              "Numero accanto al motivo",
+              "Conteggio delle righe di catalogo con quel motivo, anche errori o file non più presenti. Non necessariamente coincide con il totale Scartate della Dashboard."
+            ],
+            [
+              "WebP non più leggero",
+              "La copia non porterebbe risparmio: il plugin usa l’originale. Non è un errore da correggere per forza."
+            ],
+            [
+              "Limiti di fedeltà e trasparenza",
+              "Un encoder o un’immagine può non consentire il risultato richiesto (ad es. PNG animato, trasparenza non verificabile o fedeltà non garantita). L’originale è preferito."
+            ],
+            [
+              "Dimensioni o memoria",
+              "File troppo grandi, non validi o oltre i limiti di memoria, ad es. guardie di 20 MB e 12 megapixel del catalogo. Il plugin mantiene l’originale."
+            ],
+            [
+              "File cambiato o non trovato",
+              "Un originale cambiato richiede nuova individuazione e risultati aggiornati. Un file mancante non viene più utilizzato. Esegui una nuova scansione se necessario."
+            ],
+            [
+              "Errori di encoder / cache",
+              "Possibili cause: encoder non disponibile, errore di codifica, file prodotto invalido, cache non scrivibile o scrittura atomica non riuscita. Controlla log e hosting prima di Riprova conversioni."
+            ]
+          ]
+        },
+        {
+          "title": "Ultimi eventi",
+          "rows": [
+            [
+              "Data e descrizione",
+              "Eventi recenti registrati dal plugin con data/ora e motivo. Possono essere vuoti; non sono l’intero registro PHP/JavaScript o dell’hosting. Se l’errore persiste confronta anche i log di WordPress e del server."
+            ]
+          ]
+        },
+        {
+          "title": "Dizionario dei motivi di esito",
+          "rows": [
+            [
+              "Cache con collegamento simbolico",
+              "La cartella cache non è una directory ordinaria sicura; il plugin rifiuta il collegamento simbolico. Verifica la configurazione hosting."
+            ],
+            [
+              "Copia in cache non valida",
+              "Una copia esistente non supera i controlli previsti: non viene servita come WebP valido."
+            ],
+            [
+              "Immagine non valida o limite dimensioni",
+              "Formato, intestazione o dimensioni del file non rispettano i controlli di conversione."
+            ],
+            [
+              "Limite memoria",
+              "La memoria stimata per decodifica e ricodifica è troppo elevata rispetto al limite disponibile."
+            ],
+            [
+              "PNG animato",
+              "La conversione statica rischierebbe di perdere l’animazione: rimane il PNG originale."
+            ],
+            [
+              "Fedeltà dell’immagine non garantita",
+              "La conversione non può preservare tutte le caratteristiche richieste, ad esempio profilo colore, profondità o orientamento."
+            ],
+            [
+              "Encoder non disponibile",
+              "Nessun encoder WebP adatto è disponibile sull’hosting. Verifica GD/Imagick."
+            ],
+            [
+              "Immagine convertita non valida",
+              "Il file generato non supera la verifica di formato o dimensioni; non viene usato."
+            ],
+            [
+              "WebP non più leggero",
+              "La copia non è più piccola dell’originale. Esito normale e intenzionale."
+            ],
+            [
+              "Originale modificato",
+              "Il file è cambiato durante o dopo l’elaborazione. Viene richiesto un nuovo tentativo."
+            ],
+            [
+              "Scrittura atomica non riuscita",
+              "Non è stato possibile completare lo spostamento/salvataggio sicuro della copia. Verifica spazio e permessi."
+            ],
+            [
+              "Trasparenza PNG lossless non verificabile",
+              "Il plugin non può dimostrare la conservazione esatta della trasparenza; mantiene il PNG."
+            ],
+            [
+              "Errore encoder",
+              "Un’eccezione o un errore in codifica ha impedito la conversione."
+            ],
+            [
+              "Formato non supportato o WebP non più leggero",
+              "Esito generico: nessuna copia utilizzabile prodotta, per formato o risparmio insufficiente."
+            ],
+            [
+              "File non trovato",
+              "Originale non presente nella radice autorizzata o non accessibile."
+            ],
+            [
+              "Già WebP",
+              "L’originale è già WebP: non serve generare un’altra copia. Può essere analizzato via OCR."
+            ],
+            [
+              "Limite dimensioni",
+              "File oltre i limiti impostati dal convertitore."
+            ],
+            [
+              "Immagine non valida o limite memoria",
+              "Decodifica o stima delle risorse non compatibile con le guardie del plugin."
+            ],
+            [
+              "Errore scansione",
+              "Si è verificato un problema durante la lettura delle directory. Controlla log e accessibilità."
+            ],
+            [
+              "Errore interno OCR",
+              "Si è verificato un errore interno nella gestione dell’analisi OCR. Ricarica, verifica i log e prova a riprendere."
+            ]
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "cache",
+      "title": "Gestione cache",
+      "purpose": "Manutenzione delle copie WebP generate e invalidazione delle cache pagina. Sono due operazioni diverse.",
+      "groups": [
+        {
+          "title": "Azioni disponibili",
+          "rows": [
+            [
+              "Pulisci copie orfane",
+              "Rimuove copie generate che hanno almeno 7 giorni e non sono più referenziate dal catalogo, a scansione terminata. Anche cache CSS generate obsolete possono essere pulite dopo 14 giorni. Il lavoro è limitato per ciclo; non elimina gli originali, i modelli OCR o le copie ancora referenziate."
+            ],
+            [
+              "Svuota cache pagina compatibili",
+              "Invoca i meccanismi di pulizia rilevati per plugin cache compatibili. Non elimina le copie WebP o i risultati OCR. Potrebbe non svuotare cache CDN, proxy o plugin non rilevati: puliscili separatamente."
+            ],
+            [
+              "Ultima pulizia:",
+              "Numero di file rimossi nell’ultima pulizia, non byte liberati e non totale dei file in cache. Zero può essere normale se nessuna copia è orfana o abbastanza vecchia."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Dopo un cambiamento di qualità, classificazione o compatibilità attendi le nuove conversioni, svuota cache pagina e controlla le richieste del browser."
+      ]
+    },
+    {
+      "id": "language",
+      "title": "Lingua / Language",
+      "purpose": "Scegli esclusivamente la lingua delle schermate di e-Service WebP e del presente manuale.",
+      "groups": [
+        {
+          "title": "Controlli",
+          "rows": [
+            [
+              "Lingua attuale:",
+              "Indica la lingua realmente utilizzata in questo momento."
+            ],
+            [
+              "Lingua dell’interfaccia",
+              "Automatica (lingua del sito WordPress): italiano per sito WordPress in italiano, inglese altrimenti. Italiano: forza italiano. English: forza inglese."
+            ],
+            [
+              "Salva lingua",
+              "Memorizza la preferenza per il plugin e aggiorna menu, testi e guida. Non modifica la lingua generale WordPress, le lingue OCR, le classi, il catalogo o le conversioni."
+            ]
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "guide",
+      "title": "Guida",
+      "purpose": "Il manuale integrato consultabile senza connessioni esterne e nella stessa lingua del plugin.",
+      "groups": [
+        {
+          "title": "Come consultare",
+          "rows": [
+            [
+              "Cerca nella guida",
+              "Filtra i capitoli e l’indice in base alle parole digitate, anche senza accenti. Non cerca nelle immagini o nel catalogo OCR."
+            ],
+            [
+              "Mostra tutto",
+              "Svuota la ricerca e mostra tutti i capitoli; anche il tasto Esc nel campo di ricerca la azzera."
+            ],
+            [
+              "Indice del manuale",
+              "Clicca una voce per raggiungere il relativo capitolo. Torna all’indice riporta all’inizio della guida."
+            ],
+            [
+              "Apri schermata",
+              "Apre la relativa pagina amministrativa senza eseguire i comandi descritti."
+            ],
+            [
+              "Ingrandisci screenshot",
+              "Clicca sull’immagine o sul link per aprire la schermata di esempio a grandezza originale in una nuova scheda."
+            ]
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Problemi frequenti e verifiche finali",
+      "purpose": "Come interpretare situazioni comuni e controllare il risultato reale senza alterare immagini originali o tema.",
+      "groups": [
+        {
+          "title": "Cosa fare se…",
+          "rows": [
+            [
+              "La coda non diminuisce",
+              "Controlla se scansione ancora attiva, worker sospeso, limiti carico/disco o cron non recente. Lo spazio libero richiesto è superiore a 256 MiB quando misurabile. Controlla la modalità corrente: Solo scansione e Solo OCR non convertono; Elabora tutto attende la fine dell’OCR. Riprendi se sospeso; prova un ciclo e verifica l’ultimo ciclo. Non rilanciare continuamente la scansione."
+            ],
+            [
+              "L’OCR non avanza",
+              "Seleziona e salva almeno una lingua, controlla i modelli, avvia/riprendi da Conversione massiva e lascia la pagina aperta. Evita più schede OCR; dopo un’interruzione attendi la scadenza dell’assegnazione."
+            ],
+            [
+              "Le barre tornano indietro",
+              "Nuovi originali o miniature scoperti aumentano il totale. Cambiamenti ai file, alle classi o alla configurazione possono richiedere nuove elaborazioni. Non significa cancellazione degli originali."
+            ],
+            [
+              "Molte immagini scartate",
+              "Controlla i motivi in Diagnostica. Se il WebP sarebbe più grande o non può preservare fedeltà/trasparenza, mantenere l’originale è intenzionale. Non ridurre qualità del testo soltanto per forzare WebP."
+            ],
+            [
+              "Il sito mostra ancora JPG/PNG",
+              "Controlla che la copia sia Convertita e Offri WebP nel sito sia attivo. Verifica compatibilità, fallback, esclusioni, cache pagina/CDN e URL effettivamente richiesto. Risorse remote o casi complessi possono restare originali."
+            ],
+            [
+              "Verifica con Network",
+              "Apri strumenti sviluppatore del browser → Network/Rete; disabilita temporaneamente la cache del browser e ricarica. Filtra Img; controlla URL, Content-Type image/webp, stato HTTP, dimensione trasferita e assenza di richieste duplicate quando possibile. Ripeti a varie larghezze e dopo interazioni con gallerie."
+            ],
+            [
+              "Layout o slider alterato",
+              "Disattiva l’adattamento sospetto da Compatibilità, svuota cache e ricontrolla. Se necessario disattiva Offri WebP nel sito per tornare alla consegna originale senza perdere il catalogo."
+            ],
+            [
+              "Ripristino versione precedente",
+              "Prima dell’aggiornamento conserva ZIP precedente e backup del database/file. Se necessario spegni l’erogazione WebP, ripristina la versione precedente compatibile e, per modifiche allo schema, usa il backup coordinato. Non disinstallare per un semplice aggiornamento."
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        "Ambito: installazione WordPress singola; JPEG/PNG/WebP del catalogo autorizzato. Non è promessa di convertire GIF, SVG, AVIF o risorse remote, né di compatibilità universale senza collaudo sul singolo sito."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+Impostazioni generali	General settings
+Conversione massiva	Bulk conversion
+WebP classificazione	WebP classification
+Impostazioni OCR e lingue	OCR settings and languages
+Compatibilità	Compatibility
+Diagnostica e log	Diagnostics and logs
+Gestione cache	Cache management
+Accesso negato.	Access denied.
+Catalogo non inizializzato.	Catalog not initialized.
+Worker occupato, riprova fra pochi secondi.	Worker busy; try again in a few seconds.
+Operazione richiesta completata. Verificare lo stato qui sotto.	Requested operation completed. Check the status below.
+Individuate	Discovered
+OCR completato	OCR completed
+OCR fallito	OCR failed
+Manuali	Manually classified
+Con testo (OCR)	With text (OCR)
+Convertite	Converted
+Scartate	Skipped
+In coda di conversione	Conversion queue
+Errori	Errors
+Risparmio potenziale	Potential savings
+I file originali rimangono invariati. I risultati OCR sono conservati nel database del sito; il motore viene eseguito soltanto nella schermata amministrativa.	Original files remain unchanged. OCR results are stored in the site database; the engine runs only on the administration screen.
+Apri classificazione	Open classification
+Coda di conversione	Conversion queue
+Avanzamento elaborazione	Processing progress
+Aggiornamento automatico ogni 10 secondi	Automatically refreshed every 10 seconds
+Caricamento stato…	Loading status…
+Scansione dei file	File scan
+Analisi OCR	OCR analysis
+Conversione WebP	WebP conversion
+Ultimo ciclo:	Last cycle:
+Attiva JavaScript per vedere l’avanzamento. Le statistiche sopra vengono aggiornate ricaricando la pagina.	Enable JavaScript to see progress. Reload the page to update the statistics above.
+Offri WebP nel sito	Serve WebP on the site
+Individua automaticamente nuovi allegati	Automatically discover new attachments
+Accoda immagini locali individuate nel markup (senza OCR)	Queue local images found in markup (without OCR)
+Modalità	Mode
+Classificata	Classified
+Uniforme	Uniform
+Fotografia senza testo	Photo without text
+Immagine con testo / uniforme	Image with text / uniform
+Immagine dubbia	Uncertain image
+File per ciclo	Files per cycle
+Soglia di carico server	Server load threshold
+PNG: lossless, quando encoder e caratteristiche lo consentono. Mai servire un WebP più pesante.	PNG: lossless when the encoder and image properties allow it. Never serve a larger WebP.
+Salva impostazioni	Save settings
+Scansiona di nuovo	Scan again
+Esegui un ciclo	Run one cycle
+Riprendi	Resume
+Sospendi	Pause
+Riprova conversioni	Retry conversions
+I cicli proseguono tramite WP-Cron. Se WP-Cron è disabilitato configura il cron di sistema o esegui cicli qui.	Cycles continue via WP-Cron. If WP-Cron is disabled, configure system cron or run cycles here.
+OCR completate:	OCR completed:
+Fallite:	Failed:
+OCR locale per tutte le immagini individuate, anche quelle già convertite. L’assenza di testo riconosciuto lascia la classe dubbia. La scelta manuale prevale e accoda la nuova conversione.	Local OCR for all discovered images, including previously converted images. If no text is recognized, classification remains uncertain. Manual classification takes precedence and queues a new conversion.
+Avvia / riprendi OCR di tutto il catalogo	Start / resume OCR for the entire catalog
+Sospendi OCR	Pause OCR
+Avanzamento OCR	OCR progress
+Cerca percorso	Search path
+Tutti gli stati	All statuses
+OCR da fare	OCR pending
+OCR testo	OCR text
+OCR dubbia	OCR uncertain
+Errori conversione	Conversion errors
+Filtra	Filter
+immagini	images
+Seleziona pagina	Select page
+Usa classificazione automatica	Use automatic classification
+Con testo	With text
+Dubbia	Uncertain
+Applica e accoda	Apply and queue
+Manuale	Manual
+Automatica	Automatic
+Conversione	Conversion
+Testo OCR	OCR text
+Pagina	Page
+di	of
+Precedente	Previous
+Successiva	Next
+Modelli Tesseract LSTM:	Tesseract LSTM models:
+. Scaricati da GitHub soltanto per le lingue selezionate, verificati e conservati sul sito. Nessuna foto viene inviata all’esterno. Selezionare molte lingue aumenta i tempi, non il numero di worker simultanei.	. Downloaded from GitHub only for selected languages, verified and stored on the site. No photos are sent externally. Selecting many languages increases processing time, not the number of simultaneous workers.
+Confidenza minima per segnalare testo	Minimum confidence for detecting text
+Lato massimo OCR, pixel	Maximum OCR image side, pixels
+Cerca lingua o codice	Search language or code
+Seleziona tutte	Select all
+Deseleziona tutte	Deselect all
+Seleziona lingue sito / WPML / Polylang	Select site / WPML / Polylang languages
+in cache	cached
+Salva lingue e configurazione	Save languages and configuration
+Scarica modelli selezionati salvati	Download saved selected models
+Elimina modelli in cache	Delete cached models
+Azzera risultati OCR (mantiene le scelte manuali)	Reset OCR results (keeps manual classifications)
+Markup statico e responsive: picture / source	Static and responsive markup: picture / source
+Adattatore WooCommerce della beta (variazioni)	WooCommerce adapter (variations)
+Attributi lazy e slider già presenti nel markup	Lazy and slider attributes already in the markup
+Sfondi CSS inline semplici	Simple inline CSS backgrounds
+Fogli CSS locali compatibili (copie generate)	Compatible local CSS stylesheets (generated copies)
+Elementi dinamici e sfondi semplici (può causare richiesta originale prima del WebP)	Dynamic elements and simple backgrounds (may request the original before WebP)
+Scansiona tema attivo e child	Scan the active theme and child theme
+Scansiona directory dei plugin attivi	Scan active plugin directories
+Percorsi privati / da escludere (uno per riga, relativo a ciascuna radice autorizzata)	Private / excluded paths (one per line, relative to each authorized root)
+Queste opzioni sono indipendenti. Attivare progressivamente e collaudare layout e Network. Risorse remote, CSS complessi, gallerie che richiedono tag o URL originali e srcset incompleti possono mantenere l’originale. Nessun file di tema o plugin viene alterato.	These options are independent. Enable them gradually and test layout and Network requests. Remote resources, complex CSS, galleries requiring original tags or URLs, and incomplete srcsets may retain the original. No theme or plugin file is modified.
+Salva compatibilità	Save compatibility settings
+presente	available
+assente	unavailable
+integrità verificata	integrity verified
+file mancanti o alterati	files missing or modified
+evento presente	event scheduled
+non pianificato	not scheduled
+Motivazioni degli scarti	Reasons for skipped files
+Ultimi eventi	Recent events
+La pulizia rimuove soltanto copie generate non referenziate dal catalogo da almeno 7 giorni. La scansione deve essere terminata. Non rimuove gli originali o i modelli OCR.	Cleanup only removes generated copies that have not been referenced by the catalog for at least 7 days. Scanning must be complete. It does not remove original files or OCR models.
+Pulisci copie orfane	Clean up orphaned copies
+Svuota cache pagina compatibili	Purge compatible page caches
+Ultima pulizia:	Last cleanup:
+file. Dopo le modifiche, svuotare anche eventuali cache CDN o cache non rilevate.	files. After changes, also purge CDN or undetected caches.
+Accesso negato o sessione scaduta.	Access denied or session expired.
+Modello non valido.	Invalid model.
+Integrità motore non valida.	OCR engine integrity check failed.
+Catalogo non disponibile.	Catalog unavailable.
+Cache non disponibile.	Cache unavailable.
+Download in corso.	Download in progress.
+Immagine non disponibile o oltre i limiti.	Image unavailable or exceeds limits.
+Comando non valido.	Invalid command.
+Worker occupato.	Worker busy.
+Errore di elaborazione.	Processing error.
+Analisi scaduta o configurazione cambiata.	Analysis expired or configuration changed.
+Lingua non selezionata.	Language not selected.
+Catalogo non aggiornabile.	Catalog could not be updated.
+Originale modificato; accodato di nuovo.	Original changed; queued again.
+Risultato non salvato.	Result could not be saved.
+Fotografia	Photo
+Cache modelli non scrivibile.	Model cache is not writable.
+Un modello è già in download. Riprova.	A model is already being downloaded. Try again.
+Spazio insufficiente per il modello.	Insufficient disk space for the model.
+Download non riuscito o modello non integro. Verifica l’accesso HTTPS a GitHub.	Download failed or model integrity check failed. Check HTTPS access to GitHub.
+Impossibile salvare il modello.	Could not save the model.
+e-Service WebP richiede per ora un sito WordPress singolo.	e-Service WebP currently requires a single WordPress site.
+Impossibile creare il catalogo WebP.	Could not create the WebP catalog.
+e-Service ogni minuto	e-Service every minute
+Codifica Imagick non disponibile.	Imagick encoding unavailable.
+mai	never
+Lingua dell’interfaccia	Interface language
+Lingua attuale:	Current language:
+Automatica (lingua del sito WordPress)	Automatic (WordPress site language)
+In modalità automatica il plugin usa l’italiano se la lingua del sito WordPress è italiana; altrimenti usa l’inglese.	In automatic mode the plugin uses Italian when the WordPress site language is Italian; otherwise it uses English.
+Questa scelta riguarda soltanto l’interfaccia del plugin. Non modifica WordPress, le lingue OCR, le classificazioni o le conversioni.	This setting applies only to the plugin interface. It does not modify WordPress, OCR languages, classifications or conversions.
+Salva lingua	Save language
+Lingua dell’interfaccia salvata.	Interface language saved.
+Lingua dell’interfaccia non valida.	Invalid interface language.
+Sospesa	Paused
+Limiti server	Server limits
+In corso	Running
+In attesa del ciclo	Waiting for next cycle
+Completata	Complete
+Non avviata	Not started
+Scansione conclusa	Scan complete
+directory in coda	directories queued
+directory	directories
+in coda · Il totale cresce durante la scoperta.	queued · The total grows during discovery.
+Nessuna directory in coda.	No directories in queue.
+In attesa della prima scansione.	Waiting for the first scan.
+Conteggio parziale (scansione precedente all’aggiornamento).	Partial count (scan began before the update).
+Avanzamento provvisorio sulle directory già note.	Provisional progress based on known directories.
+Tempo residuo stimato:	Estimated time remaining:
+Tempo stimato (directory note):	Estimated time (known directories):
+Conclusa con errori OCR	Completed with OCR errors
+Lingue non selezionate	No languages selected
+Analisi assegnate	Analyses assigned
+In attesa / sospesa	Waiting / paused
+In attesa della scansione	Waiting for scan
+riuscite	successful
+fallite	failed
+in attesa	waiting
+assegnate	assigned
+Avvia o riprendi OCR in WebP classificazione.	Start or resume OCR in WebP classification.
+Conclusa con errori	Completed with errors
+convertite	converted
+già WebP	already WebP
+scartate	skipped
+errori	errors
+in coda	queued
+in lavorazione	processing
+Tempo residuo: in attesa di dati sufficienti.	Time remaining: waiting for sufficient data.
+Scansione, OCR e conversione conclusi — verificare gli errori.	Scan, OCR and conversion finished — review errors.
+Scansione, OCR e conversione completati.	Scan, OCR and conversion complete.
+Scansione e conversione completate. OCR ancora da completare.	Scan and conversion complete. OCR is still pending.
+Scansione completata. Conversione sospesa.	Scan complete. Conversion paused.
+Scansione e conversione sospese.	Scan and conversion paused.
+Conversione in attesa: limiti di carico o spazio disco.	Conversion waiting: server load or disk space limits.
+Scansione e conversione in attesa: limiti di carico o spazio disco.	Scan and conversion waiting: server load or disk space limits.
+Scansione in corso — potrebbero essere individuate altre immagini.	Scan in progress — more images may be discovered.
+Elaborazione non ancora terminata.	Processing is not complete yet.
+Conversione di un file in corso	One file is being converted
+Worker di scansione attivo	Scan worker active
+Nessun file in conversione in questo istante	No file being converted right now
+WP-Cron disabilitato	WP-Cron disabled
+Nessun ciclo recente: controlla il cron.	No recent cycle: check cron.
+Le percentuali OCR e conversione riguardano solo le immagini individuate finora.	OCR and conversion percentages refer only to images discovered so far.
+L’OCR richiede la schermata di classificazione aperta; le analisi assegnate possono restare riservate fino alla scadenza in caso di chiusura del browser. Gli errori e le immagini scartate contano come esiti del tentativo, non come conversioni riuscite.	OCR requires the classification screen to stay open; assigned analyses may remain reserved until expiration if the browser is closed. Errors and skipped images count as completed attempts, not successful conversions.
+Sessione scaduta: ricarica la pagina.	Session expired: reload the page.
+Stato non disponibile	Status unavailable
+Aggiornato alle {0} · ogni 10 s	Updated at {0} · every 10 s
+Aggiornamento non riuscito — ultimo stato disponibile.	Update failed — showing last available status.
+meno di 2 min	less than 2 min
+{0} giorni circa	about {0} days
+Tempo residuo: stima in preparazione	Time remaining: preparing estimate
+Tempo residuo: stima non ancora affidabile	Time remaining: estimate not yet reliable
+Risposta server non valida (HTTP {0}).	Invalid server response (HTTP {0}).
+Richiesta non riuscita.	Request failed.
+Salva almeno una lingua.	Save at least one language.
+Modello {0}/{1} — {2}	Model {0}/{1} — {2}
+Download completato. Ricarica la pagina per aggiornare lo stato.	Download complete. Reload the page to update the status.
+Eliminare i modelli OCR scaricati? I risultati restano salvati.	Delete downloaded OCR models? Saved results will be retained.
+{0} modelli rimossi. Ricarica la pagina.	{0} models removed. Reload the page.
+Tempo OCR esaurito.	OCR timed out.
+OCR sospeso	OCR paused
+Preparazione modello {0}…	Preparing model {0}…
+Canvas non disponibile.	Canvas unavailable.
+Immagine non leggibile.	Image could not be read.
+Sospensione…	Pausing…
+Motore OCR non disponibile o integrità non valida. Usa un browser recente.	OCR engine unavailable or integrity check failed. Use a recent browser.
+Seleziona almeno una lingua in Impostazioni OCR.	Select at least one language in OCR settings.
+{0} — {1} · {2} analisi salvate	{0} — {1} · {2} analyses saved
+OCR sospeso. I risultati salvati restano disponibili.	OCR paused. Saved results remain available.
+Passaggio completato: {0} analisi salvate. Ricarica la pagina per i risultati. Riprendi dopo nuove scansioni.	Pass complete: {0} analyses saved. Reload the page to view results. Resume after new scans.
+OCR sospeso. Riprendi quando vuoi.	OCR paused. Resume whenever you want.
+{0} — puoi riprendere.	{0} — you can resume.
+In attesa	Waiting
+Già WebP	Already WebP
+File mancante	Missing file
+Cache con collegamento simbolico	Cache is a symbolic link
+Copia in cache non valida	Invalid cached copy
+Immagine non valida o limite dimensioni	Invalid image or size limit
+Limite memoria	Memory limit
+PNG animato	Animated PNG
+Fedeltà dell’immagine non garantita	Image fidelity could not be guaranteed
+Encoder non disponibile	Encoder unavailable
+Immagine convertita non valida	Invalid converted image
+WebP non più leggero	WebP is not smaller
+Originale modificato	Original changed
+Scrittura atomica non riuscita	Atomic write failed
+Trasparenza PNG lossless non verificabile	Lossless PNG transparency could not be verified
+Errore encoder	Encoder error
+Formato non supportato o WebP non più leggero	Unsupported format or WebP is not smaller
+File non trovato	File not found
+Limite dimensioni	Size limit
+Immagine non valida o limite memoria	Invalid image or memory limit
+Errore scansione	Scan error
+Errore interno OCR	Internal OCR error
+File motore OCR:	OCR engine files:
+Convertita	Converted
+Scartata	Skipped
+Errore	Error
