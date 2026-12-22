@@ -5,9 +5,11 @@ final class ESWebP_Frontend {
     private static $css_memo=[];
     private static $need_scan=false;
     private static $css_count=0;
+    private static $runtime_data='';
     static function boot() {
         add_action('template_redirect',[self::class,'start'],0);
         add_action('wp_enqueue_scripts',[self::class,'assets'],1);
+        add_action('wp_head',[self::class,'print_runtime_data'],5);
         add_action('rest_api_init',function(){
             register_rest_route('eswebp/v1','/lookup',['methods'=>'POST','permission_callback'=>'__return_true','callback'=>[self::class,'lookup']]);
         });
@@ -95,7 +97,19 @@ final class ESWebP_Frontend {
     }
     static function start() {
         if(!self::eligible()||!class_exists('WP_HTML_Tag_Processor'))return;
-        ob_start([self::class,'markup']);
+        $s=ESWebP_Catalog::settings();
+        if(!$s['markup']&&!$s['inline_css']&&!$s['external_css']&&!$s['lazy']&&!$s['runtime'])return;
+        // WordPress owns the response buffer (6.9+). Never open or close
+        // another component's buffer, including when core buffering is disabled.
+        if (function_exists('wp_start_template_enhancement_output_buffer')) {
+            add_filter('wp_template_enhancement_output_buffer',[self::class,'markup'],20);
+        } else {
+            // Older core versions: process only complete, supported fragments.
+            add_filter('the_content',[self::class,'fragment'],99);
+            add_filter('widget_text_content',[self::class,'fragment'],99);
+            add_filter('post_thumbnail_html',[self::class,'fragment'],99);
+            add_filter('style_loader_tag',[self::class,'stylesheet_markup'],20);
+        }
     }
     static function picture($html) {
         $t=new WP_HTML_Tag_Processor($html);
@@ -134,6 +148,17 @@ final class ESWebP_Frontend {
     }
     static function markup($html) {
         if(!is_string($html)||strlen($html)>4000000||stripos($html,'<html')===false)return $html;
+        if(!self::eligible()||!class_exists('WP_HTML_Tag_Processor'))return $html;
+        $html=self::fragment($html);
+        $html=self::stylesheet_markup($html);
+        if(self::$runtime_data!=='' && strpos($html,self::$runtime_data)!==false) {
+            $data=self::runtime_data(self::runtime_map($html));
+            $html=str_replace(self::$runtime_data,$data,$html);
+        }
+        return $html;
+    }
+    static function fragment($html) {
+        if(!is_string($html)||strlen($html)>4000000||!self::eligible()||!class_exists('WP_HTML_Tag_Processor'))return $html;
         $s=ESWebP_Catalog::settings();
         if($s['markup']&&! (function_exists('is_woocommerce')&&(is_woocommerce()||is_cart()||is_checkout()))) {
             $html=preg_replace_callback('~<!--.*?-->|<(script|style|textarea|template|picture|noscript|svg|rs-module|sr7-module)\b[^>]*>.*?</\1\s*>|<img\b(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>~is',function($m){return stripos($m[0],'<img')===0?self::picture($m[0]):$m[0];},$html)??$html;
@@ -147,25 +172,36 @@ final class ESWebP_Frontend {
             }
             $html=$t->get_updated_html();
         }
-        if($s['external_css']) {
+        return $html;
+    }
+    static function stylesheet_markup($html) {
+        if(!is_string($html)||strlen($html)>4000000||!self::eligible()||!class_exists('WP_HTML_Tag_Processor'))return $html;
+        if(ESWebP_Catalog::settings()['external_css']) {
             $t=new WP_HTML_Tag_Processor($html);
             while($t->next_tag('LINK')) {
-                if(strtolower((string)$t->get_attribute('rel'))!=='stylesheet'||$t->get_attribute('integrity')||$t->get_attribute('crossorigin'))continue;
+                if(strtolower((string)$t->get_attribute('rel'))!=='stylesheet'||$t->get_attribute('integrity')!==null||$t->get_attribute('crossorigin')!==null||$t->get_attribute('data-eswebp-css-original')!==null)continue;
                 $href=$t->get_attribute('href');if(!is_string($href))continue;
                 $w=self::stylesheet($href);
                 if($w!==$href){$t->set_attribute('data-eswebp-css-original',$href);$t->set_attribute('href',$w);}
             }
             $html=$t->get_updated_html();
         }
-        if($s['lazy']||$s['runtime']) {
-            $map=self::runtime_map($html);
-            $json=wp_json_encode(['map'=>(object)$map,'lookup'=>rest_url('eswebp/v1/lookup'),'lazy'=>(bool)$s['lazy'],'runtime'=>(bool)$s['runtime']],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
-            // Insert a non-executable JSON data block before any enqueued head scripts.
-            // The runtime script itself is registered and enqueued by WordPress.
-            $data=wp_get_inline_script_tag($json,['id'=>'eswebp-runtime-data','type'=>'application/json']);
-            $html=preg_replace_callback('~<head\b[^>]*>~i',function($m)use($data){return $m[0].$data;},$html,1)??$html;
-        }
         return $html;
+    }
+    private static function runtime_data($map) {
+        $s=ESWebP_Catalog::settings();
+        $json=wp_json_encode(['map'=>(object)$map,'lookup'=>rest_url('eswebp/v1/lookup'),'lazy'=>(bool)$s['lazy'],'runtime'=>(bool)$s['runtime']],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
+        return wp_get_inline_script_tag($json,['id'=>'eswebp-runtime-data','type'=>'application/json']);
+    }
+    static function print_runtime_data() {
+        if(!self::eligible()||!class_exists('WP_HTML_Tag_Processor')||self::$runtime_data!=='')return;
+        $s=ESWebP_Catalog::settings();
+        if(!$s['lazy']&&!$s['runtime'])return;
+        // Printed before the enqueued head script. REST lookup is the fallback
+        // when full-template processing is not available or disabled by core.
+        self::$runtime_data=self::runtime_data([]);
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated by wp_get_inline_script_tag with JSON_HEX flags.
+        echo self::$runtime_data;
     }
     static function runtime_map($html) {
         // Only embed mappings of URLs present on this page, not the site's whole media inventory.

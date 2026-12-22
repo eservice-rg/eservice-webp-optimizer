@@ -40,7 +40,7 @@ final class ESWebP_Admin {
             wp_enqueue_script('eswebp-admin',$url.'assets/admin.js',[],ES_WebP::VERSION,true);
             wp_localize_script('eswebp-admin','ESWebPAdmin',[
                 'ajax'=>admin_url('admin-ajax.php'),'nonce'=>wp_create_nonce(self::AJAX),'vendor'=>$url.'assets/vendor/',
-                'locale'=>ESWebP_I18n::locale(),'strings'=>ESWebP_I18n::dictionary(),'langs'=>ESWebP_Models::selected(),'maxSide'=>(int)ESWebP_Catalog::settings()['ocr_max_side'],'page'=>$page,
+                'locale'=>ESWebP_I18n::locale(),'strings'=>ESWebP_I18n::dictionary(),'langs'=>ESWebP_Models::selected(),'maxSide'=>(int)ESWebP_Catalog::settings()['ocr_max_side'],'page'=>$page,'remoteConsent'=>ESWebP_Models::consent(),
             ]);
         }
     }
@@ -66,6 +66,11 @@ final class ESWebP_Admin {
             if (!in_array($value,['auto','it','en'],true)) wp_die(esc_html(eswebp_t('Lingua dell’interfaccia non valida.')), '', ['response'=>400]);
             update_option(ESWebP_I18n::OPTION,$value,false);
             wp_safe_redirect(add_query_arg(['page'=>'eswebp-language','eswebp_notice'=>'language'],admin_url('admin.php'))); exit;
+        }
+        // Explicit and independent site-wide opt-in; settings, OCR and activation never grant it.
+        if (in_array($cmd,['ocr_consent_grant','ocr_consent_revoke'],true)) {
+            update_option(ESWebP_Models::CONSENT_OPTION,$cmd==='ocr_consent_grant'?ESWebP_Models::CONSENT_SCOPE:'revoked',false);
+            wp_safe_redirect(add_query_arg(['page'=>'eswebp-ocr','eswebp_notice'=>'ok'],admin_url('admin.php'))); exit;
         }
         if (!ESWebP_Catalog::ready()) wp_die(esc_html(eswebp_t('Catalogo non inizializzato.')));
         if ($cmd==='tick') ESWebP_Catalog::tick();
@@ -265,11 +270,20 @@ final class ESWebP_Admin {
     }
     static function ocr_settings() {
         $s=ESWebP_Catalog::settings();$selected=ESWebP_Models::selected();$installed=ESWebP_Models::installed();$suggested=ESWebP_Models::suggestions();
-        echo ('<p>'.esc_html(eswebp_t('Modelli Tesseract LSTM:')).' ').esc_html(count(ESWebP_Models::all())).(esc_html(eswebp_t('. Scaricati da GitHub soltanto per le lingue selezionate, verificati e conservati sul sito. Nessuna foto viene inviata all’esterno. Selezionare molte lingue aumenta i tempi, non il numero di worker simultanei.')).'</p>');
+        echo ('<p>'.esc_html(eswebp_t('Modelli Tesseract LSTM:')).' ').esc_html(count(ESWebP_Models::all())).(esc_html(eswebp_t('. I modelli delle lingue selezionate sono verificati e conservati sul sito. Nessuna foto viene inviata all’esterno. Selezionare molte lingue aumenta i tempi, non il numero di worker simultanei.')).'</p>');
+        $consent=ESWebP_Models::consent();
+        echo '<section class="eswebp-panel" id="eswebp-remote-consent"><h2>'.esc_html(eswebp_t('Download esterni dei modelli OCR')).'</h2>';
+        echo '<p><strong>'.esc_html(eswebp_t($consent?'Autorizzazione attiva':'Autorizzazione non concessa')).'</strong></p>';
+        echo '<p>'.esc_html(eswebp_t('Il consenso è facoltativo e disattivato per impostazione predefinita. Con l’autorizzazione, il server può scaricare solo i modelli selezionati mancanti o non integri da raw.githubusercontent.com (repository pubblico tesseract-ocr/tessdata_fast, revisione fissa), quando un amministratore avvia l’OCR o il download manuale.')).'</p>';
+        echo '<p>'.esc_html(eswebp_t('GitHub riceve i normali dati della connessione HTTPS: indirizzo IP del server, percorso del modello richiesto e identificativo del plugin. Non vengono trasmessi fotografie, testo OCR, credenziali o contenuti del sito. Motore e analisi restano locali.')).'</p>';
+        echo '<p><a href="'.esc_url('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement').'" target="_blank" rel="noopener noreferrer">'.esc_html(eswebp_t('Informativa privacy GitHub')).'</a> · <a href="'.esc_url('https://docs.github.com/en/site-policy/github-terms/github-terms-of-service').'" target="_blank" rel="noopener noreferrer">'.esc_html(eswebp_t('Termini di servizio GitHub')).'</a></p>';
+        echo '<p>'.esc_html(eswebp_t('Puoi revocare il consenso in qualsiasi momento: i download successivi saranno bloccati, ma eventuali richieste già in corso possono terminare. I modelli locali validi, i risultati OCR e la conversione restano utilizzabili. Se manca un modello, l’OCR attende che tu autorizzi il download e riprenda il lavoro.')).'</p>';
+        self::button($consent?'ocr_consent_revoke':'ocr_consent_grant',eswebp_t($consent?'Revoca autorizzazione GitHub':'Autorizzo i download da GitHub'),!$consent);
+        echo '</section>';
         self::form('ocr_settings');self::number('ocr_threshold',(eswebp_t('Confidenza minima per segnalare testo')),$s,20,100);self::number('ocr_max_side',(eswebp_t('Lato massimo OCR, pixel')),$s,800,3000);
         echo ('<input id="eswebp-lang-search" type="search" placeholder="'.esc_attr(eswebp_t('Cerca lingua o codice')).'"><div class="eswebp-actions"><button type="button" class="button" id="eswebp-lang-all">'.esc_html(eswebp_t('Seleziona tutte')).'</button><button type="button" class="button" id="eswebp-lang-none">'.esc_html(eswebp_t('Deseleziona tutte')).'</button><button type="button" class="button" id="eswebp-lang-suggest">'.esc_html(eswebp_t('Seleziona lingue sito / WPML / Polylang')).'</button></div><div class="eswebp-langs">');
         foreach (ESWebP_Models::all() as $code=>$m) echo '<label class="eswebp-lang"><input type="checkbox" name="langs[]" value="'.esc_attr($code).'" data-suggested="'.esc_attr(in_array($code,$suggested,true)?'1':'0').'" data-locale="'.esc_attr($m['locale']?:$code).'" data-model-search="'.esc_attr($m['name'].' '.ESWebP_I18n::model_name($code,$m['name'])).'" '.checked(in_array($code,$selected,true),true,false).'> '.esc_html(ESWebP_I18n::model_name($code,$m['name']).' ('.$code.')').'<small>'.esc_html(ESWebP_I18n::bytes($m['size']).(in_array($code,$installed,true)?' · '.eswebp_t('in cache'):'')).'</small></label>';
-        echo '</div>';submit_button((eswebp_t('Salva lingue e configurazione')));echo ('</form><div class="eswebp-actions"><button class="button" type="button" id="eswebp-model-download">'.esc_html(eswebp_t('Scarica modelli selezionati salvati')).'</button><button class="button" type="button" id="eswebp-model-delete">'.esc_html(eswebp_t('Elimina modelli in cache')).'</button><span id="eswebp-model-status" role="status"></span></div>');
+        echo '</div>';submit_button((eswebp_t('Salva lingue e configurazione')));echo ('</form><div class="eswebp-actions"><button class="button" type="button" id="eswebp-model-download" '.disabled(!$consent,true,false).'>'.esc_html(eswebp_t('Scarica modelli selezionati salvati')).'</button><button class="button" type="button" id="eswebp-model-delete">'.esc_html(eswebp_t('Elimina modelli in cache')).'</button><span id="eswebp-model-status" role="status"></span></div>');
         self::button('reset_ocr',(eswebp_t('Azzera risultati OCR (mantiene le scelte manuali)')));
     }
     static function compat() {
@@ -372,8 +386,15 @@ final class ESWebP_Admin {
         self::ok($result);
     }
     static function stream($path,$mime) {
-        nocache_headers(); header('Content-Type: '.$mime); header('X-Content-Type-Options: nosniff');header('Content-Length: '.filesize($path));
-        while (ob_get_level()) ob_end_clean();
+        // Respect buffers owned by WordPress, PHP and other plugins. If another
+        // component already emitted content, fail rather than corrupt the file.
+        if (headers_sent()) exit;
+        foreach (ob_get_status(true) as $buffer) {
+            if (!empty($buffer['buffer_used'])) self::error((eswebp_t('Risposta binaria non disponibile.')),500);
+        }
+        nocache_headers(); header('Content-Type: '.$mime); header('X-Content-Type-Options: nosniff');
+        // Length is intentionally omitted: an upstream compression/output
+        // handler may transform the response.
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Stream a bounded validated image/model to an authorized administrator without holding the data in PHP memory.
         readfile($path);exit;
     }

@@ -44,13 +44,13 @@
         await request('download',{lang:cfg.langs[i]});
       }
       banner(modelStatus,(t('Download completato. Ricarica la pagina per aggiornare lo stato.')));
-    }catch(e){banner(modelStatus,e.message);}finally{dl.disabled=false;del.disabled=false;}
+    }catch(e){banner(modelStatus,e.message);}finally{dl.disabled=!cfg.remoteConsent;del.disabled=false;}
   });
   if(del)del.addEventListener('click',async()=>{
     if(!window.confirm((t('Eliminare i modelli OCR scaricati? I risultati restano salvati.'))))return;
     dl.disabled=true;del.disabled=true;
     try {const result=await request('delete_models');banner(modelStatus,t('{0} modelli rimossi. Ricarica la pagina.',result.removed));}
-    catch(e){banner(modelStatus,e.message);}finally{dl.disabled=false;del.disabled=false;}
+    catch(e){banner(modelStatus,e.message);}finally{dl.disabled=!cfg.remoteConsent;del.disabled=false;}
   });
   const operations=$('eswebp-operations'), status=$('eswebp-ocr-status'), progress=$('eswebp-progress');
   if(!operations)return;
@@ -107,6 +107,9 @@
   }
   async function openWorker(lang,signal) {
     banner(status,t('Preparazione modello {0}…',lang));
+    // Preflight on the same-origin server gives a clear consent/integrity error before starting WASM.
+    // Cache hits use the verified local file; absent models require the server-side opt-in.
+    await retry('download',{lang},signal);
     // Tesseract.js 6.0.1 accepts a language code, not a byte-array language object during Init.
     // The worker requests the verified stream from the authenticated, same-origin AJAX endpoint.
     const languagePath = new URL(cfg.ajax,location.href);

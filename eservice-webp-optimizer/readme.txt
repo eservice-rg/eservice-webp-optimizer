@@ -14,6 +14,8 @@ Generate smaller WebP copies while keeping originals. Local multilingual OCR and
 
 e-Service WebP Optimizer is a non-destructive image optimizer with a local image catalog, configurable quality and a browser-based Tesseract.js OCR engine. It generates JPEG and PNG WebP copies only when smaller and compatible with the original. It does not replace original uploads or modify theme or other plugin files.
 
+The distinctive workflow combines image classification using local OCR, conservative quality for text and uncertain images, and manual classification overrides. This is designed for sites where photographs and images with readable labels or text coexist, without uploading those images to an external OCR service. Independent plugin by Davide Puzzo (e-Service); WebP refers to the image format, not an affiliation with Google.
+
 * Scan media originals, thumbnails and optional public theme and plugin assets.
 * Choose photo, text, uncertain and OCR-failure quality independently. Manual classifications take precedence. An empty OCR result alone is not proof of a text-free photograph.
 * Choose from 161 LSTM language and script models. Italian and English are initially selected, with additional site-language suggestions from WPML or Polylang when available.
@@ -29,7 +31,7 @@ The plugin is free and does not rely on a paid OCR service. Conversion and disco
 1. Back up the database, original uploads and generated cache. Test on a staging site first.
 2. Install and activate the plugin via Plugins > Add New. For an existing beta/RC installation, replace the plugin in its existing `eservice-webp-optimizer` directory; do not delete the old plugin first.
 3. Open e-Service WebP > Settings and review the quality and server limits. Only use the optimizer for public image paths; exclude all private or access-controlled media directories before scanning.
-4. Open OCR settings and select and save the desired recognition languages. Download only the selected models, or let the OCR start download them on demand.
+4. Open OCR settings and select and save the desired recognition languages. If any selected model is missing, review the external service disclosure and explicitly authorize GitHub downloads in OCR settings. Download the models manually or let OCR fetch them on demand. You can revoke authorization at any time.
 5. Open Bulk processing and select Process everything. Keep this page open for OCR; scanning and conversion may continue via WP-Cron. It is also possible to run each phase separately.
 6. Enable optional compatibility adapters individually and check layout and actual image network requests. Clear page/CDN caches if needed.
 
@@ -55,6 +57,10 @@ A single-site WordPress installation, PHP 7.4 or newer, GD with WebP support or 
 
 No. The plugin keeps originals when WebP is larger, an encoder cannot preserve required characteristics or the source exceeds its conservative resource limits (20 MB or 12 megapixels). GD alone cannot guarantee exact 8-bit PNG alpha. GIF, SVG, AVIF and animated PNG are not converted. Remote and excluded paths are not processed. Some complex CSS, dynamic galleries or sliders may keep original images. Test optional adapters with your actual theme and builder; universal compatibility is not guaranteed.
 
+= How is the frontend markup adapted? =
+
+With WordPress 6.9 or later the plugin uses the core template enhancement filter, only when core enables it. On WordPress 6.2–6.8 it uses standard content, text-widget, thumbnail and enqueued stylesheet filters instead. Hardcoded template images or styles outside those hooks may remain original. Optional lazy/dynamic delivery is available separately; browser-side replacement can result in an additional request. The plugin does not create or close a frontend output buffer.
+
 = Is private media supported? =
 
 Public assets only. Generated WebP files are publicly accessible under the uploads cache. Do not use the plugin on private/protected media; configure exclusions before scanning. The plugin cannot infer every access-control policy used by another plugin or web server. Review the cache when changing a file's visibility.
@@ -65,7 +71,7 @@ The catalog, OCR transcripts, preferences and manual classifications are stored 
 
 == External services ==
 
-The OCR JavaScript, worker and WebAssembly engine are included locally; they are not downloaded at runtime. When an administrator explicitly requests OCR or downloads selected models, the WordPress server fetches the selected language data files from the public Tesseract tessdata_fast GitHub repository (HTTPS at raw.githubusercontent.com, pinned to commit 87416418657359cb625c412a48b6e1d6d41c29bd). These data files are not executable code. Size and Git blob hash are checked before use. The remote service sees the normal network request (including the server IP and requested model path); photographs, OCR text, site content and credentials are not transmitted to it. No model is downloaded merely by activating the plugin or by a visitor browsing the site. No account or API key is needed. The service is governed by [GitHub Terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The OCR JavaScript, worker and WebAssembly engine are included locally; they are not downloaded at runtime. Only after an administrator expressly grants optional site-wide consent in OCR settings and languages (off by default, including upgrades), when an administrator requests OCR or downloads selected models, the WordPress server fetches the selected language data files from the public Tesseract tessdata_fast GitHub repository (HTTPS at raw.githubusercontent.com, pinned to commit 87416418657359cb625c412a48b6e1d6d41c29bd). These data files are not executable code. Size and Git blob hash are checked before use. The remote service sees the normal network request (including the server IP, requested model path and plugin identifier in the HTTP User-Agent); photographs, OCR text, site content and credentials are not transmitted to it. No model is downloaded merely by activating the plugin or by a visitor browsing the site. Revocation blocks subsequent downloads; any request already in progress may finish. Locally cached, verified models continue to work without consent. If a required model is unavailable, OCR stops without marking it as failed and can resume after authorization. No account or API key is needed. The service is governed by [GitHub Terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 == Source code and licenses ==
 
@@ -74,6 +80,8 @@ Plugin code: GPL-3.0-or-later, copyright Davide Puzzo. All plugin PHP, first-par
 == Changelog ==
 
 = 2.0.0 =
+* Core-managed frontend template enhancement in WordPress 6.9+; scoped public content/stylesheet filters on earlier versions. Binary streaming no longer discards other components’ buffers.
+* Explicit, optional GitHub model-download consent with revocation; verified cached models remain usable offline.
 * Local multilingual OCR, persistent catalog and manual classification.
 * Bulk operation center with automatic return after complete processing.
 * Live progress, bilingual interface and illustrated guide.
