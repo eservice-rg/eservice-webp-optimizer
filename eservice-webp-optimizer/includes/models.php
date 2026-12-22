@@ -4,6 +4,10 @@ defined('ABSPATH') || exit;
 final class ESWebP_Models {
     const REV='87416418657359cb625c412a48b6e1d6d41c29bd';
     private static $manifest;
+    const CONSENT_OPTION='eswebp_ocr_remote_consent';
+    const CONSENT_SCOPE='github-tessdata-fast-v1';
+    static function consent() { return get_option(self::CONSENT_OPTION,'')===self::CONSENT_SCOPE; }
+    static function consent_error() { return new WP_Error('consent_required',eswebp_t('Modello OCR mancante o non integro. Autorizza il download da GitHub in Impostazioni OCR e lingue, poi riprendi.')); }
     static function all() {
         if (self::$manifest===null) {
             $data=json_decode(file_get_contents(dirname(__DIR__).'/assets/models.json'),true);
@@ -53,6 +57,7 @@ final class ESWebP_Models {
         if (!self::safe_dir()) return new WP_Error('directory',(eswebp_t('Cache modelli non scrivibile.')));
         $file=self::file($code);
         if (self::verify($file,$model)) return $file;
+        if (!self::consent()) return self::consent_error();
         $lockfile=self::dir().'/.download.lock';
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Local file descriptor required for bounded reads or flock; no URL or arbitrary path.
         if (is_link($lockfile)||!($lock=fopen($lockfile,'c'))) return new WP_Error('lock',(eswebp_t('Cache non disponibile.')));
@@ -65,8 +70,10 @@ final class ESWebP_Models {
             if ($free!==false && $free<$model['size']+268435456) return new WP_Error('disk',(eswebp_t('Spazio insufficiente per il modello.')));
             // Fixed HTTPS origin and immutable revision; no redirect, user URL, or user filename.
             $url='https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/'.self::REV.'/'.$model['path'];
+            // Consent is required even for direct authenticated model requests. Cache hits above stay offline.
+            if (!self::consent()) return self::consent_error();
             // Repository review note: this fixed remote URL delivers selected, non-executable OCR model data only; the engine, workers and WASM are bundled locally.
-            $r=wp_safe_remote_get($url,['timeout'=>120,'redirection'=>0,'stream'=>true,'filename'=>$tmp,'limit_response_size'=>(int)$model['size']+1,'sslverify'=>true,'headers'=>['Accept-Encoding'=>'identity']]);
+            $r=wp_safe_remote_get($url,['timeout'=>120,'redirection'=>0,'stream'=>true,'filename'=>$tmp,'limit_response_size'=>(int)$model['size']+1,'sslverify'=>true,'user-agent'=>'e-Service WebP Optimizer/'.ES_WebP::VERSION,'headers'=>['Accept-Encoding'=>'identity']]);
             if (is_wp_error($r)||wp_remote_retrieve_response_code($r)!==200 || !self::verify($tmp,$model)) return new WP_Error('integrity',(eswebp_t('Download non riuscito o modello non integro. Verifica l’accesso HTTPS a GitHub.')));
             // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Same-directory atomic publication; WP_Filesystem move can fall back to a non-atomic copy.
             if (is_link($file)||!rename($tmp,$file)) return new WP_Error('write',(eswebp_t('Impossibile salvare il modello.')));
