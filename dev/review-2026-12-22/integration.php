@@ -1,0 +1,37 @@
+<?php
+require '/wordpress/wp-load.php';
+require_once ABSPATH.'wp-admin/includes/plugin.php';
+function check($b,$msg){if(!$b)throw new RuntimeException($msg);echo "PASS $msg\n";}
+echo 'WordPress '.get_bloginfo('version').' PHP '.PHP_VERSION."\n";
+update_option('eswebp_settings',['quality'=>91,'photo_quality'=>79,'serve'=>1,'markup'=>1]);
+$result=activate_plugin('eservice-webp-optimizer/eservice-webp-optimizer.php');
+check(!is_wp_error($result),'plugin activation');
+check(ESWebP_Catalog::ready(),'catalog schema ready');
+check(!ESWebP_Models::consent(),'consent off after activation');
+check(ESWebP_Models::vendor_ok(),'OCR engine checksums');
+check(count(ESWebP_Models::all())===161,'language model manifest');
+$s=ES_WebP::settings();$s['lazy']=1;$s['runtime']=1;$s['markup']=1;
+update_option(ES_WebP::OPT,$s);ESWebP_Catalog::reset();
+$GLOBALS['wp_query']=new WP_Query();
+ob_start();$n=ob_get_level();ESWebP_Frontend::start();$ok=$n===ob_get_level()&&ob_get_contents()==='';ob_end_clean();
+check($ok,'no plugin-owned output buffer');
+check(function_exists('wp_start_template_enhancement_output_buffer')?has_filter('wp_template_enhancement_output_buffer',[ESWebP_Frontend::class,'markup'])!==false:has_filter('the_content',[ESWebP_Frontend::class,'fragment'])!==false,'correct native WordPress hook');
+$memo=new ReflectionProperty(ESWebP_Frontend::class,'memo');$memo->setAccessible(true);$memo->setValue(null,['|/test.jpg'=>'/cache/test.webp','|/test2.jpg'=>'/cache/test2.webp']);
+$img='<img src="/test.jpg" srcset="/test.jpg 100w, /test2.jpg 200w" sizes="100vw" alt="Example" width="100">';
+$html=ESWebP_Frontend::fragment($img);
+check(strpos($html,'<picture')===0&&strpos($html,$img)!==false&&strpos($html,'/cache/test2.webp 200w')!==false,'real WP HTML processor: responsive source and original preserved');
+check(ESWebP_Frontend::fragment($html)===$html,'idempotent picture');
+check(ESWebP_Frontend::fragment('<img src="/test.jpg" data-src="/test2.jpg">')==='<img src="/test.jpg" data-src="/test2.jpg">','lazy img untouched by static markup');
+ob_start();ESWebP_Frontend::print_runtime_data();ESWebP_Frontend::print_runtime_data();$data=ob_get_clean();
+check(substr_count($data,'eswebp-runtime-data')===1,'runtime data printed once');
+$doc='<html><head>'.$data.'</head><body>'.$img.'</body></html>';
+$out=ESWebP_Frontend::markup($doc);
+check(substr_count($out,'eswebp-runtime-data')===1&&strpos($out,'<picture')!==false&&strpos($out,'/cache/test.webp')!==false,'full template and runtime data enrichment');
+$count=0;add_filter('pre_http_request',function($pre)use(&$count){$count++;return new WP_Error('test','network blocked');});
+$model=ESWebP_Models::download('eng');
+check(is_wp_error($model)&&$model->get_error_code()==='consent_required'&&$count===0,'missing model fails closed without network');
+update_option(ESWebP_Models::CONSENT_OPTION,ESWebP_Models::CONSENT_SCOPE);
+check(ESWebP_Models::consent(),'grant recognized');
+update_option(ESWebP_Models::CONSENT_OPTION,'revoked');
+check(!ESWebP_Models::consent(),'revoke recognized');
+echo "INTEGRATION PASS\n";

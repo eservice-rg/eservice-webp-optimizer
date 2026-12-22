@@ -30,7 +30,7 @@
             ],
             [
               "Impostazioni OCR e lingue",
-              "Seleziona le lingue effettivamente presenti nelle immagini e salva; scarica i modelli oppure lascia che vengano scaricati all’avvio OCR."
+              "Seleziona e salva le lingue effettivamente presenti nelle immagini. Se mancano modelli, autorizza esplicitamente i download da GitHub; poi scaricali o avvia OCR."
             ],
             [
               "Compatibilità",
@@ -488,7 +488,7 @@
           "rows": [
             [
               "Modelli Tesseract LSTM:",
-              "Il catalogo riporta il numero di modelli disponibili (161 in questa release). I file selezionati vengono scaricati da GitHub, verificati e conservati sul sito; non richiede un servizio OCR a pagamento."
+              "Il catalogo riporta il numero di modelli disponibili (161 in questa release). I file selezionati mancanti vengono scaricati da GitHub solo dopo il consenso esplicito, verificati e conservati sul sito; non richiede un servizio OCR a pagamento."
             ],
             [
               "Confidenza minima per segnalare testo",
@@ -530,15 +530,32 @@
           ]
         },
         {
+          "title": "Consenso ai download esterni",
+          "rows": [
+            [
+              "Download esterni dei modelli OCR",
+              "Consenso facoltativo, disattivato anche dopo un aggiornamento. Il server può contattare raw.githubusercontent.com (repository pubblico tessdata_fast, revisione fissa) solo per i modelli selezionati mancanti o non integri dopo l’autorizzazione, durante OCR o download manuale. GitHub riceve IP del server, percorso del modello e identificativo del plugin; nessuna immagine, risultato OCR, credenziale o contenuto del sito. Privacy e termini sono linkati nella schermata."
+            ],
+            [
+              "Autorizzo i download da GitHub",
+              "Conferma esplicitamente il consenso per il sito. Il solo salvataggio delle lingue non abilita i download. Il pulsante di download manuale è disabilitato senza consenso."
+            ],
+            [
+              "Revoca autorizzazione GitHub",
+              "Blocca le richieste successive; una richiesta già avviata può terminare. Modelli integri in cache e risultati restano disponibili. Se manca un modello, l’OCR si ferma senza segnare l’immagine come fallita; autorizza e premi Riprendi modalità corrente."
+            ]
+          ]
+        },
+        {
           "title": "Download e manutenzione",
           "rows": [
             [
               "Scarica modelli selezionati salvati",
-              "Scarica uno alla volta i modelli della selezione già salvata; mostra l’avanzamento o l’errore. Le spunte non ancora salvate non vengono usate. I modelli mancanti vengono richiesti anche quando avvii OCR."
+              "Scarica uno alla volta i modelli della selezione già salvata; mostra l’avanzamento o l’errore. Le spunte non ancora salvate non vengono usate. I modelli mancanti vengono richiesti anche quando avvii OCR, soltanto con consenso."
             ],
             [
               "Elimina modelli in cache",
-              "Dopo conferma, elimina i modelli OCR locali noti, anche non selezionati. Non azzera i risultati OCR o le classificazioni; saranno riscaricati se necessari. Non usarlo durante un download o analisi."
+              "Dopo conferma, elimina i modelli OCR locali noti, anche non selezionati. Non azzera i risultati OCR o le classificazioni; saranno riscaricati se necessari e autorizzati. Non usarlo durante un download o analisi."
             ],
             [
               "Azzera risultati OCR (mantiene le scelte manuali)",
@@ -561,7 +578,7 @@
           "rows": [
             [
               "Markup statico e responsive: picture / source",
-              "Adatta il markup HTML idoneo per offrire WebP con fallback, conservando srcset, sizes e attributi. Se una struttura è complessa o il set responsive incompleto può mantenere gli originali."
+              "Adatta il markup HTML idoneo per offrire WebP con fallback, conservando srcset, sizes e attributi. Se una struttura è complessa o il set responsive incompleto può mantenere gli originali. WordPress 6.9+ usa il filtro nativo del template se attivo; le versioni 6.2–6.8 usano i filtri standard di contenuti, widget testuali e miniature. Le immagini codificate direttamente nel tema possono restare originali."
             ],
             [
               "Adattatore WooCommerce della beta (variazioni)",

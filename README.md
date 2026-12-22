@@ -17,11 +17,11 @@ A non-destructive WordPress image optimizer that creates smaller WebP copies whi
 
 ## Installation
 
-Download the installable ZIP from Releases. Back up files and data, test on staging first, install using Plugins > Add New > Upload Plugin, and review settings before starting bulk processing.
+Install the reviewed ZIP when it is available; public WordPress.org approval is pending. Back up files and data, test on staging first, install using Plugins > Add New > Upload Plugin, and review settings before starting bulk processing.
 
-Requires single-site WordPress 6.2+, PHP 7.4+, GD with WebP encoding or Imagick, working WordPress cron, and a modern browser for OCR. Multisite is not supported. OCR runs only in an administrator's browser while it remains open; visitors never run OCR. The selected language-model files are fetched from the documented upstream GitHub repository and cached locally. No photos or recognized text are sent to an external OCR service.
+Requires single-site WordPress 6.2+, PHP 7.4+, GD with WebP encoding or Imagick, working WordPress cron, and a modern browser for OCR. Multisite is not supported. OCR runs only in an administrator's browser while it remains open; visitors never run OCR. Missing selected language models are fetched from the documented upstream GitHub repository only after explicit, revocable administrator consent (off by default); verified cached models continue to work offline. No photos or recognized text are sent to an external OCR service.
 
-**Release status:** 2.0.0 is a package submitted for WordPress.org review; public directory approval is not claimed. Generic integrations are implemented, but not every combination of theme, builder, slider and shared hosting has been tested. Validate compatibility and network behavior on your own staging site.
+**Release status:** 2.0.0 is a package submitted for WordPress.org review; public directory approval is not claimed. WordPress 6.9+ uses the native template enhancement filter; earlier WordPress versions use supported scoped content, widget, thumbnail and stylesheet filters. Direct template markup may stay original on earlier versions. Generic integrations are implemented, but not every combination of theme, builder, slider and shared hosting has been tested. Validate compatibility and network behavior on your own staging site.
 
 ## Documentation and source
 

@@ -1,5 +1,9 @@
 # 2.0.0 — pacchetto di revisione WordPress.org
 
+- Revisione del 22 dicembre 2026: filtro template nativo di WordPress 6.9+, filtri circoscritti nelle versioni precedenti, inizializzazione runtime separata e streaming binario senza cancellare i buffer di altri componenti. Documentazione di compatibilità aggiornata in entrambe le lingue.
+
+- Revisione privacy (20 dicembre 2026): consenso esplicito e revocabile, disattivato per default, per download esterni dei soli modelli OCR selezionati mancanti; nessun invio di immagini o risultati, cache locale utilizzabile offline. Disclosure e guida bilingue aggiornate.
+
 - Metadati e readme allineati al repository; licenza GPL-3.0-or-later confermata.
 - Query parametrizzate con identificatori `%i`, escaping e validazione degli input.
 - Conservate le funzionalità della rc.6, incluse guide bilingui e ritorno automatico.

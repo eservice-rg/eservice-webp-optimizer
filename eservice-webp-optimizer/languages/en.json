@@ -7,6 +7,7 @@
   "Diagnostica e log": "Diagnostics and logs",
   "Gestione cache": "Cache management",
   "Accesso negato.": "Access denied.",
+  "Risposta binaria non disponibile.": "Binary response unavailable.",
   "Catalogo non inizializzato.": "Catalog not initialized.",
   "Worker occupato, riprova fra pochi secondi.": "Worker busy; try again in a few seconds.",
   "Operazione richiesta completata. Verificare lo stato qui sotto.": "Requested operation completed. Check the status below.",
@@ -313,5 +314,17 @@
   "Elabora tutto ripristina automaticamente la modalità Automatica a sequenza conclusa. Le nuove immagini vengono convertite in background senza attendere l’OCR; potrai analizzarle successivamente.": "Process everything automatically restores Automatic mode when the sequence finishes. New images are converted in the background without waiting for OCR; you can analyze them later.",
   "Elabora tutto concluso con errori. Modalità automatica ripristinata; controlla la diagnostica.": "Process everything finished with errors. Automatic mode restored; check diagnostics.",
   "Elabora tutto completato. Modalità automatica ripristinata.": "Process everything complete. Automatic mode restored.",
-  "Ultimo Elabora tutto: {0} · {1} immagini · {2} scarti · {3} errori conversione · {4} OCR falliti.": "Last Process everything: {0} · {1} images · {2} skipped · {3} conversion errors · {4} OCR failures."
+  "Ultimo Elabora tutto: {0} · {1} immagini · {2} scarti · {3} errori conversione · {4} OCR falliti.": "Last Process everything: {0} · {1} images · {2} skipped · {3} conversion errors · {4} OCR failures.",
+  ". I modelli delle lingue selezionate sono verificati e conservati sul sito. Nessuna foto viene inviata all’esterno. Selezionare molte lingue aumenta i tempi, non il numero di worker simultanei.": ". Selected language models are verified and stored on the site. No photos are sent externally. Selecting many languages increases processing time, not the number of concurrent workers.",
+  "Modello OCR mancante o non integro. Autorizza il download da GitHub in Impostazioni OCR e lingue, poi riprendi.": "OCR model missing or invalid. Authorize GitHub downloads in OCR settings and languages, then resume.",
+  "Download esterni dei modelli OCR": "External OCR model downloads",
+  "Autorizzazione attiva": "Authorization granted",
+  "Autorizzazione non concessa": "Authorization not granted",
+  "Il consenso è facoltativo e disattivato per impostazione predefinita. Con l’autorizzazione, il server può scaricare solo i modelli selezionati mancanti o non integri da raw.githubusercontent.com (repository pubblico tesseract-ocr/tessdata_fast, revisione fissa), quando un amministratore avvia l’OCR o il download manuale.": "Consent is optional and off by default. With authorization, the server may download only missing or invalid selected models from raw.githubusercontent.com (public tesseract-ocr/tessdata_fast repository, pinned revision), when an administrator starts OCR or a manual download.",
+  "GitHub riceve i normali dati della connessione HTTPS: indirizzo IP del server, percorso del modello richiesto e identificativo del plugin. Non vengono trasmessi fotografie, testo OCR, credenziali o contenuti del sito. Motore e analisi restano locali.": "GitHub receives normal HTTPS connection data: server IP address, requested model path and plugin identifier. Photos, OCR text, credentials and site content are not transmitted. The engine and recognition stay local.",
+  "Informativa privacy GitHub": "GitHub Privacy Statement",
+  "Termini di servizio GitHub": "GitHub Terms of Service",
+  "Puoi revocare il consenso in qualsiasi momento: i download successivi saranno bloccati, ma eventuali richieste già in corso possono terminare. I modelli locali validi, i risultati OCR e la conversione restano utilizzabili. Se manca un modello, l’OCR attende che tu autorizzi il download e riprenda il lavoro.": "You can revoke consent at any time: subsequent downloads will be blocked, but requests already in progress may finish. Valid local models, OCR results and conversion remain available. If a model is missing, OCR waits until you authorize downloads and resume.",
+  "Revoca autorizzazione GitHub": "Revoke GitHub authorization",
+  "Autorizzo i download da GitHub": "I authorize GitHub downloads"
 }

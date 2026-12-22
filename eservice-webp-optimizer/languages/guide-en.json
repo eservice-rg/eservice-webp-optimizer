@@ -30,7 +30,7 @@
             ],
             [
               "OCR settings and languages",
-              "Select languages actually present in images and save; download models or let OCR fetch them when needed."
+              "Select and save languages actually present in images. If models are missing, explicitly authorize GitHub downloads; then download them or start OCR."
             ],
             [
               "Compatibility",
@@ -488,7 +488,7 @@
           "rows": [
             [
               "Tesseract LSTM models:",
-              "The catalog shows the available models (161 in this release). Selected files are downloaded from GitHub, verified and stored on the site; no paid OCR service is required."
+              "The catalog shows the available models (161 in this release). Missing selected files are downloaded from GitHub only after explicit consent, verified and stored on the site; no paid OCR service is required."
             ],
             [
               "Minimum confidence for detecting text",
@@ -530,15 +530,32 @@
           ]
         },
         {
+          "title": "Consent for external downloads",
+          "rows": [
+            [
+              "External OCR model downloads",
+              "Optional consent, off by default even after upgrading. The server may contact raw.githubusercontent.com (public tessdata_fast repository, pinned revision) only for missing or invalid selected models after authorization during OCR or manual download. GitHub receives the server IP, model path and plugin identifier; no images, OCR results, credentials or site content. Privacy and terms are linked on the screen."
+            ],
+            [
+              "I authorize GitHub downloads",
+              "Explicitly grants site-wide consent. Saving languages alone does not enable downloads. The manual download button is disabled without consent."
+            ],
+            [
+              "Revoke GitHub authorization",
+              "Blocks subsequent requests; an already running request may finish. Valid cached models and results remain usable. If a model is missing, OCR stops without marking the image as failed; authorize and press Resume current mode."
+            ]
+          ]
+        },
+        {
           "title": "Download and maintenance",
           "rows": [
             [
               "Download saved selected models",
-              "Downloads models from the saved selection one at a time; displays progress or errors. Unsaved selections are not used. Missing models are also requested when you start OCR."
+              "Downloads models from the saved selection one at a time; displays progress or errors. Unsaved selections are not used. Missing models are also requested when you start OCR, only with consent."
             ],
             [
               "Delete cached models",
-              "After confirmation, deletes known local OCR models, even unselected ones. Does not reset results or classifications; models are downloaded again if needed. Avoid during downloads or analysis."
+              "After confirmation, deletes known local OCR models, even unselected ones. Does not reset results or classifications; models are downloaded again if needed and authorized. Avoid during downloads or analysis."
             ],
             [
               "Reset OCR results (keeps manual classifications)",
@@ -561,7 +578,7 @@
           "rows": [
             [
               "Static and responsive markup: picture / source",
-              "Adapts eligible HTML markup to offer WebP with fallback, preserving srcset, sizes and attributes. Complex structures or incomplete responsive sets may keep originals."
+              "Adapts eligible HTML markup to offer WebP with fallback, preserving srcset, sizes and attributes. Complex structures or incomplete responsive sets may keep originals. WordPress 6.9+ uses the native template filter when enabled; versions 6.2–6.8 use standard content, text-widget and thumbnail filters. Hardcoded template images may remain original."
             ],
             [
               "WooCommerce adapter (variations)",
