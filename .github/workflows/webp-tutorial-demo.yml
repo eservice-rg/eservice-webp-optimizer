@@ -35,6 +35,8 @@ jobs:
           for i in $(seq 1 30); do if php -r 'mysqli_report(MYSQLI_REPORT_OFF);$db=@new mysqli("127.0.0.1","root","disposable-test-only","wordpress",3306);exit($db->connect_errno?1:0);'; then break; fi; sleep 2; done
           wp config create --dbname=wordpress --dbuser=root --dbpass=disposable-test-only --dbhost=127.0.0.1:3306
           wp core install --url=http://localhost:8888 --title='e-Service WebP Demo' --admin_user=qaadmin --admin_password='disposable-test-only' --admin_email=qa@example.test --skip-email
+          wp config set WP_HOME http://localhost:8888
+          wp config set WP_SITEURL http://localhost:8888
           wp config set FS_METHOD direct
           wp config set WP_DEBUG false --raw
           wp config set CONCATENATE_SCRIPTS false --raw
@@ -118,10 +120,16 @@ jobs:
                   if url.startswith(('data:','blob:')): return route.continue_()
                   u=urllib.parse.urlparse(url)
                   if u.hostname not in ('localhost','127.0.0.1') or u.port!=8888:return route.abort()
-                  p=(root/urllib.parse.unquote(u.path).lstrip('/')).resolve()
+                  decoded=urllib.parse.unquote(u.path)
+                  normalized=decoded.removeprefix('/wordpress') if decoded.startswith('/wordpress/') else decoded
+                  if normalized.rstrip('/').endswith(('.php','.js','.css','.png','.jpg','.webp','.gif','.svg','.woff','.woff2','.wasm','.wasm.js')): normalized=normalized.rstrip('/')
+                  p=(root/normalized.lstrip('/')).resolve()
                   if p.is_relative_to(root) and p.is_file() and p.suffix.lower() not in ('.php','.phtml'):
                       mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
                       return route.fulfill(path=str(p),content_type=mime)
+                  if normalized!=decoded and p.is_relative_to(root) and p.is_file():
+                      url=urllib.parse.urlunparse((u.scheme,u.netloc,urllib.parse.quote(normalized,safe='/'),u.params,u.query,u.fragment))
+                      return route.continue_(url=url)
                   return route.continue_()
               ctx.route('**/*',route_local)
               ctx.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{let p=document.createElement('div'); p.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;width:16px;height:16px;border:2px solid #fff;background:#126dcc;border-radius:100%;box-shadow:0 0 0 2px #126dcc80;transform:translate(-50%,-50%);display:none';document.body.append(p);document.addEventListener('mousemove',e=>{p.style.display='block';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px'});});""")
