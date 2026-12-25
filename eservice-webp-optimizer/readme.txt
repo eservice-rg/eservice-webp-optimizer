@@ -14,10 +14,6 @@ Generate smaller WebP copies while keeping originals. Local multilingual OCR and
 
 e-Service WebP Optimizer is a non-destructive image optimizer with a local image catalog, configurable quality and a browser-based Tesseract.js OCR engine. It generates JPEG and PNG WebP copies only when smaller and compatible with the original. It does not replace original uploads or modify theme or other plugin files.
 
-= Video tutorial =
-
-https://youtu.be/fg4cmXMcYLo
-
 The distinctive workflow combines image classification using local OCR, conservative quality for text and uncertain images, and manual classification overrides. This is designed for sites where photographs and images with readable labels or text coexist, without uploading those images to an external OCR service. Independent plugin by Davide Puzzo (e-Service); WebP refers to the image format, not an affiliation with Google.
 
 * Scan media originals, thumbnails and optional public theme and plugin assets.
@@ -29,6 +25,10 @@ The distinctive workflow combines image classification using local OCR, conserva
 * Use the bilingual Italian/English interface and illustrated built-in manual. The interface follows the WordPress site language by default (Italian if Italian, otherwise English), with an independent language setting.
 
 The plugin is free and does not rely on a paid OCR service. Conversion and discovery generally use WP-Cron; OCR uses the administrator's browser, so the bulk processing page must remain open during the OCR phase.
+
+= Video tutorial =
+
+https://youtu.be/fg4cmXMcYLo
 
 == Installation ==
 
