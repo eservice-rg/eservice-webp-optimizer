@@ -14,6 +14,10 @@ Generate smaller WebP copies while keeping originals. Local multilingual OCR and
 
 e-Service WebP Optimizer is a non-destructive image optimizer with a local image catalog, configurable quality and a browser-based Tesseract.js OCR engine. It generates JPEG and PNG WebP copies only when smaller and compatible with the original. It does not replace original uploads or modify theme or other plugin files.
 
+= Video tutorial =
+
+https://youtu.be/fg4cmXMcYLo
+
 The distinctive workflow combines image classification using local OCR, conservative quality for text and uncertain images, and manual classification overrides. This is designed for sites where photographs and images with readable labels or text coexist, without uploading those images to an external OCR service. Independent plugin by Davide Puzzo (e-Service); WebP refers to the image format, not an affiliation with Google.
 
 * Scan media originals, thumbnails and optional public theme and plugin assets.
@@ -76,6 +80,19 @@ The OCR JavaScript, worker and WebAssembly engine are included locally; they are
 == Source code and licenses ==
 
 Plugin code: GPL-3.0-or-later, copyright Davide Puzzo. All plugin PHP, first-party JavaScript and CSS source files are included. Tesseract.js 6.0.1 and Tesseract.js-core 6.0.0 are distributed under Apache-2.0 with their license notices and upstream dependencies. Their corresponding original source and build instructions can be found at [Tesseract.js v6.0.1](https://github.com/naptha/tesseract.js/tree/v6.0.1) and [Tesseract.js-core v6.0.0](https://github.com/naptha/tesseract.js-core/tree/v6.0.0). Models are from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd). Version pins, submodule commits, licenses and verification details are included in docs/DIPENDENZE.md and docs/CORE-SUBMODULES.md. See the built-in guide or docs/GUIDE-EN.md and docs/GUIDA.md for usage.
+
+== Screenshots ==
+
+1. Dashboard with image statistics and live processing progress.
+2. Bulk processing: run discovery, OCR and conversion individually or as a complete workflow.
+3. Image classification: previews, OCR results, filters and manual overrides.
+4. OCR settings and multilingual model selection.
+5. General settings: image quality and server limits.
+6. Compatibility switches and exclusions for public resource paths.
+7. Diagnostics for encoder, OCR and processing status.
+8. Generated-cache management.
+9. Italian or English interface language selection.
+10. Built-in illustrated user guide with searchable chapters and navigation.
 
 == Changelog ==
 
