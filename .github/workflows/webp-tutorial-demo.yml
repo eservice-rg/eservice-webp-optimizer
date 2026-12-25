@@ -1,0 +1,198 @@
+name: WebP Optimizer tutorial (isolated WordPress)
+on:
+  push:
+    branches: ['qa/webp-video-demo-20261225']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-test-only
+          MYSQL_DATABASE: wordpress
+          MYSQL_ROOT_HOST: "%"
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --protocol=tcp"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Provision isolated WordPress with released plugin
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/wordpress"
+          printf '#!/bin/sh\nexec php "%s/wp-cli.phar" --path="%s/wordpress" "$@"\n' "$RUNNER_TEMP" "$RUNNER_TEMP" > "$RUNNER_TEMP/bin/wp"
+          chmod +x "$RUNNER_TEMP/bin/wp"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          wp core download
+          for i in $(seq 1 30); do if php -r 'mysqli_report(MYSQLI_REPORT_OFF);$db=@new mysqli("127.0.0.1","root","disposable-test-only","wordpress",3306);exit($db->connect_errno?1:0);'; then break; fi; sleep 2; done
+          wp config create --dbname=wordpress --dbuser=root --dbpass=disposable-test-only --dbhost=127.0.0.1:3306
+          wp core install --url=http://127.0.0.1:8888 --title='e-Service WebP Demo' --admin_user=qaadmin --admin_password='disposable-test-only' --admin_email=qa@example.test --skip-email
+          wp config set FS_METHOD direct
+          wp config set WP_DEBUG false --raw
+          curl -fsSL --retry 3 'https://downloads.wordpress.org/plugin/eservice-webp-optimizer.2.0.0.zip?demo=3891718' -o "$RUNNER_TEMP/webp.zip"
+          python - <<'PYVERIFY'
+          import zipfile,hashlib,os
+          z=zipfile.ZipFile(os.environ['RUNNER_TEMP']+'/webp.zip')
+          n=sorted(x for x in z.namelist() if not x.endswith('/'))
+          h=hashlib.sha256(b''.join(x.split('/',1)[1].encode()+b'\0'+hashlib.sha256(z.read(x)).digest() for x in n)).hexdigest()
+          assert len(n)==66 and h=='b58f133534a4613cd473ca6d2fcc99f658700d9fdf03d7a2eac917a0df4d425f',(len(n),h)
+          print('Verified exact 2.0.0 released files')
+          PYVERIFY
+          wp plugin install "$RUNNER_TEMP/webp.zip"
+          test "$(wp plugin get eservice-webp-optimizer --skip-plugins --skip-themes --field=version)" = '2.0.0'
+          php -m
+          python -m pip install --quiet playwright pillow
+          python -m playwright install chromium
+      - name: Perform and record genuine UI workflow
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/record.py" <<'PY'
+          import os, json, time, subprocess, hashlib, shutil, pathlib, math, random
+          from PIL import Image, ImageDraw, ImageFont
+          from playwright.sync_api import sync_playwright
+          T=pathlib.Path(os.environ['RUNNER_TEMP']); out=T/'video-export'; out.mkdir(exist_ok=True)
+          root=T/'wordpress'; source=T/'fixtures';source.mkdir(exist_ok=True)
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          # Artificial demonstration assets, no real customer images.
+          w,h=1200,800
+          im=Image.new('RGB',(w,h)); d=ImageDraw.Draw(im)
+          for y in range(h):
+              t=y/h;d.line((0,y,w,y),fill=tuple(int(a+(b-a)*t) for a,b in zip((112,182,214),(240,228,190))))
+          d.ellipse((825,85,955,215),fill='#fff0bb')
+          d.polygon([(0,520),(290,175),(570,520),(810,240),(1200,525),(1200,800),(0,800)],fill='#6f8e98')
+          d.polygon([(0,595),(260,350),(620,635),(1020,300),(1200,535),(1200,800),(0,800)],fill='#315b6d')
+          d.polygon([(0,700),(350,480),(850,710),(1200,525),(1200,800),(0,800)],fill='#46705b')
+          d.polygon([(0,755),(290,640),(720,775),(1200,640),(1200,800),(0,800)],fill='#205447')
+          im.save(source/'landscape.jpg',quality=98,subsampling=0)
+          im=Image.new('RGB',(w,h),'#e9edf0');d=ImageDraw.Draw(im)
+          d.rounded_rectangle((85,75,1115,725),radius=55,fill='#143b52')
+          d.rounded_rectangle((150,138,1050,662),radius=24,fill='#ffffff')
+          d.text((600,266),'SUMMER COLLECTION',fill='#143b52',font=ImageFont.truetype(font,70),anchor='mm')
+          d.text((600,405),'20% OFF',fill='#c13832',font=ImageFont.truetype(font,142),anchor='mm')
+          d.text((600,548),'DEMO IMAGE',fill='#143b52',font=ImageFont.truetype(font,56),anchor='mm')
+          im.save(source/'summer-label.jpg',quality=98,subsampling=0)
+          im=Image.new('RGB',(w,h),'#e8ebea');d=ImageDraw.Draw(im)
+          d.rounded_rectangle((455,100,745,258),radius=22,fill='#325c63')
+          d.rounded_rectangle((385,220,815,705),radius=110,fill='#477f83')
+          d.rounded_rectangle((425,335,775,575),radius=18,fill='#faf6eb')
+          d.text((600,418),'DEMO',fill='#163a45',font=ImageFont.truetype(font,84),anchor='mm')
+          d.text((600,515),'750 ML',fill='#163a45',font=ImageFont.truetype(font,55),anchor='mm')
+          im.save(source/'product-label.jpg',quality=98,subsampling=0)
+          def wp(*args):
+              p=subprocess.run(['wp',*args],capture_output=True,text=True,timeout=140)
+              if p.returncode: raise RuntimeError('wp '+args[0]+': '+p.stderr[-1200:])
+              return p.stdout.strip()
+          for size in ('thumbnail_size_w','thumbnail_size_h','medium_size_w','medium_size_h','large_size_w','large_size_h','medium_large_size_w','medium_large_size_h'):
+              wp('option','update',size,'0')
+          ids={}
+          for f in source.glob('*.jpg'):
+              ident=wp('media','import',str(f),'--porcelain'); ids[f.name]=int(ident)
+          # Snapshot the actual originals after upload, before plugin activation.
+          assets={}
+          for name,ident in ids.items():
+              p=pathlib.Path(wp('eval',f'echo get_attached_file({ident});'))
+              assets[name]={'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size}
+          server=subprocess.Popen(['php','-S','127.0.0.1:8888','-t',str(root)],stdout=open(T/'php.log','w'),stderr=subprocess.STDOUT,env={**os.environ,'PHP_CLI_SERVER_WORKERS':'4'})
+          time.sleep(2)
+          markers=[]
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+              login=browser.new_context()
+              pg=login.new_page();pg.goto('http://127.0.0.1:8888/wp-login.php')
+              pg.locator('#user_login').fill('qaadmin');pg.locator('#user_pass').fill('disposable-test-only')
+              pg.locator('#wp-submit').click();pg.wait_for_url('**/wp-admin/**')
+              state=login.storage_state();login.close()
+              ctx=browser.new_context(storage_state=state,viewport={'width':1600,'height':900},record_video_dir=str(out),record_video_size={'width':1600,'height':900},device_scale_factor=1)
+              ctx.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{let p=document.createElement('div'); p.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;width:16px;height:16px;border:2px solid #fff;background:#126dcc;border-radius:100%;box-shadow:0 0 0 2px #126dcc80;transform:translate(-50%,-50%);display:none';document.body.append(p);document.addEventListener('mousemove',e=>{p.style.display='block';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px'});});""")
+              start=time.monotonic();pg=ctx.new_page()
+              pg.on('pageerror',lambda e: print('Page error',str(e)[:250],flush=True))
+              def mark(name):
+                  markers.append({'name':name,'t':round(time.monotonic()-start,2)});print('MARK',name,markers[-1]['t'],flush=True)
+              def wait(n=3):pg.wait_for_timeout(int(n*1000))
+              def goto(page):pg.goto('http://127.0.0.1:8888/wp-admin/'+page,wait_until='domcontentloaded');wait(1)
+              def click(loc):
+                  loc.scroll_into_view_if_needed();box=loc.bounding_box()
+                  if box: pg.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2,steps=14)
+                  wait(.45);loc.click();wait(1.1)
+              try:
+                  goto('plugins.php');mark('install')
+                  row=pg.locator('tr[data-slug="eservice-webp-optimizer"]')
+                  row.wait_for();row.scroll_into_view_if_needed();wait(3)
+                  click(row.get_by_role('link',name='Activate',exact=True));wait(3)
+                  goto('admin.php?page=eswebp');mark('dashboard');wait(5)
+                  goto('admin.php?page=eswebp-settings');mark('quality');wait(8)
+                  goto('admin.php?page=eswebp-ocr');mark('consent')
+                  pg.locator('#eswebp-remote-consent').scroll_into_view_if_needed();wait(5)
+                  click(pg.locator('form').filter(has=pg.locator('input[name="cmd"][value="ocr_consent_grant"]')).locator('input[type="submit"]'))
+                  pg.wait_for_url('**page=eswebp-ocr**');wait(3)
+                  mark('models')
+                  # Defaults English and Italian are retained. The demo authorizes this sandbox only.
+                  pg.locator('#eswebp-model-download').scroll_into_view_if_needed();wait(2)
+                  click(pg.locator('#eswebp-model-download'))
+                  pg.wait_for_function("document.querySelector('#eswebp-model-status').textContent.includes('Download complete')",timeout=120000)
+                  wait(3)
+                  goto('admin.php?page=eswebp-bulk');mark('bulk')
+                  pg.locator('#eswebp-operations').scroll_into_view_if_needed();wait(5)
+                  click(pg.locator('[data-eswebp-op=all]'))
+                  mark('processing');wait(3)
+                  # Keep relevant UI visible through real OCR and conversion.
+                  pg.wait_for_function("document.querySelector('#eswebp-workflow-last') && !document.querySelector('#eswebp-workflow-last').hidden && document.querySelector('#eswebp-workflow-status').textContent.includes('Automatic mode restored')",timeout=240000)
+                  mark('completed');wait(6)
+                  goto('admin.php?page=eswebp-review');mark('review');wait(5)
+                  text_items=pg.locator('.eswebp-item').filter(has_text='summer-label.jpg')
+                  text_items.first.scroll_into_view_if_needed()
+                  details=text_items.first.locator('details summary')
+                  if details.count():click(details)
+                  wait(7)
+                  mark('override')
+                  # Show actual optional override for the landscape image; no OCR of text is not proof of no text.
+                  land=pg.locator('.eswebp-item').filter(has_text='landscape.jpg').first
+                  click(land.locator('input[type=checkbox]'))
+                  select=pg.locator('select[name=manual]');select.scroll_into_view_if_needed();select.select_option('photo');wait(2)
+                  click(pg.locator('.eswebp-actions').filter(has=select).get_by_role('button',name='Apply',exact=False))
+                  wait(4)
+                  goto('admin.php?page=eswebp-bulk');mark('reconvert')
+                  pg.locator('#eswebp-operations').scroll_into_view_if_needed();click(pg.locator('[data-eswebp-op=convert]'))
+                  pg.wait_for_function("document.querySelector('#eswebp-workflow-status').textContent.includes('phase complete') || document.querySelector('#eswebp-workflow-status').textContent.includes('Phase complete') || document.querySelector('#eswebp-workflow-status').textContent.includes('Selected phase complete') || document.querySelector('[data-eswebp-stat=pending]')?.textContent.trim()==='0'",timeout=35000)
+                  wait(3)
+                  goto('admin.php?page=eswebp');mark('results');wait(8)
+                  goto('admin.php?page=eswebp-guide');mark('guide');wait(7)
+              except Exception as e:
+                  print('Capture issue:',str(e)[:1600],flush=True)
+                  pg.screenshot(path=str(out/'last-screen.png'));raise
+              finally:
+                  mark('end')
+                  (out/'markers.json').write_text(json.dumps(markers,indent=2))
+                  ctx.close();browser.close()
+          # Record actual generated files and verify byte-identical originals.
+          receipt=[]
+          for name,orig in assets.items():
+              p=pathlib.Path(orig['path'])
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==orig['sha256']
+              info=json.loads(wp('eval',f'$t=ESWebP_Catalog::target(get_attached_file({ids[name]})); echo wp_json_encode($t);'))
+              target=pathlib.Path(info[0]);assert target.exists() and target.stat().st_size<p.stat().st_size
+              shutil.copyfile(p,out/name);shutil.copyfile(target,out/(p.stem+'.webp'))
+              receipt.append({'name':name,'original':p.stat().st_size,'webp':target.stat().st_size,'sha256_original':orig['sha256'],'unchanged':True})
+          progress=json.loads(wp('eval','echo wp_json_encode(ESWebP_Catalog::progress());'))
+          assert progress['counts']['analyzed']>=3 and progress['counts']['auto_text']>=1 and progress['counts']['failed']==0
+          (out/'receipt.json').write_text(json.dumps({'files':receipt,'progress':progress},indent=2))
+          print('PASS: actual OCR, WebP copies, original hashes unchanged',json.dumps(receipt),flush=True)
+          server.terminate()
+          PY
+          python "$RUNNER_TEMP/record.py"
+      - name: Upload recording and verification fixtures only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webp-tutorial-capture
+          path: ${{ runner.temp }}/video-export/
+          retention-days: 2
+          if-no-files-found: warn
