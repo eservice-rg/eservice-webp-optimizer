@@ -4,6 +4,12 @@
 
 A non-destructive WordPress image optimizer that creates smaller WebP copies while keeping original files. Local multilingual OCR and manual classification help preserve the readability of text in images.
 
+## Video tutorial
+
+[![Watch the tutorial: local OCR and bulk WebP conversion](https://i.ytimg.com/vi/fg4cmXMcYLo/mqdefault.jpg)](https://youtu.be/fg4cmXMcYLo)
+
+[Watch on YouTube](https://youtu.be/fg4cmXMcYLo)
+
 ## Features
 
 - Scan media, thumbnails and optional public theme and plugin assets.
@@ -17,11 +23,11 @@ A non-destructive WordPress image optimizer that creates smaller WebP copies whi
 
 ## Installation
 
-Install the reviewed ZIP when it is available; public WordPress.org approval is pending. Back up files and data, test on staging first, install using Plugins > Add New > Upload Plugin, and review settings before starting bulk processing.
+Install version 2.0.0 from the [official WordPress.org plugin directory](https://wordpress.org/plugins/eservice-webp-optimizer/), or download the [released ZIP](https://downloads.wordpress.org/plugin/eservice-webp-optimizer.2.0.0.zip). Back up files and data, test on staging first, install using Plugins > Add New > Upload Plugin, and review settings before starting bulk processing.
 
 Requires single-site WordPress 6.2+, PHP 7.4+, GD with WebP encoding or Imagick, working WordPress cron, and a modern browser for OCR. Multisite is not supported. OCR runs only in an administrator's browser while it remains open; visitors never run OCR. Missing selected language models are fetched from the documented upstream GitHub repository only after explicit, revocable administrator consent (off by default); verified cached models continue to work offline. No photos or recognized text are sent to an external OCR service.
 
-**Release status:** 2.0.0 is a package submitted for WordPress.org review; public directory approval is not claimed. WordPress 6.9+ uses the native template enhancement filter; earlier WordPress versions use supported scoped content, widget, thumbnail and stylesheet filters. Direct template markup may stay original on earlier versions. Generic integrations are implemented, but not every combination of theme, builder, slider and shared hosting has been tested. Validate compatibility and network behavior on your own staging site.
+**Release status:** 2.0.0 is published in the [WordPress.org plugin directory](https://wordpress.org/plugins/eservice-webp-optimizer/). WordPress 6.9+ uses the native template enhancement filter; earlier WordPress versions use supported scoped content, widget, thumbnail and stylesheet filters. Direct template markup may stay original on earlier versions. Generic integrations are implemented, but not every combination of theme, builder, slider and shared hosting has been tested. Validate compatibility and network behavior on your own staging site.
 
 ## Documentation and source
 
@@ -36,7 +42,7 @@ The plugin is GPL-3.0-or-later. Tesseract.js and other third-party dependencies 
 
 ## Italiano
 
-Converte immagini JPEG e PNG in WebP quando le copie risultano compatibili e più leggere, conservando gli originali. Comprende OCR locale multilingue, classificazione manuale e automatica, conversione massiva, gestione cache e guida illustrata bilingue. Il pacchetto 2.0.0 è in revisione su WordPress.org; verifica sempre la compatibilità sul tuo ambiente di prova.
+Converte immagini JPEG e PNG in WebP quando le copie risultano compatibili e più leggere, conservando gli originali. Comprende OCR locale multilingue, classificazione manuale e automatica, conversione massiva, gestione cache e guida illustrata bilingue. La versione 2.0.0 è [disponibile su WordPress.org](https://wordpress.org/plugins/eservice-webp-optimizer/); verifica sempre la compatibilità sul tuo ambiente di prova.
 
 ## Author
 
