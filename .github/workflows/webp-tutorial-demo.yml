@@ -37,6 +37,9 @@ jobs:
           wp core install --url=http://localhost:8888 --title='e-Service WebP Demo' --admin_user=qaadmin --admin_password='disposable-test-only' --admin_email=qa@example.test --skip-email
           wp config set FS_METHOD direct
           wp config set WP_DEBUG false --raw
+          wp config set CONCATENATE_SCRIPTS false --raw
+          wp config set COMPRESS_SCRIPTS false --raw
+          wp config set COMPRESS_CSS false --raw
           curl -fsSL --retry 3 'https://downloads.wordpress.org/plugin/eservice-webp-optimizer.2.0.0.zip?demo=3891718' -o "$RUNNER_TEMP/webp.zip"
           python - <<'PYVERIFY'
           import zipfile,hashlib,os
@@ -55,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/record.py" <<'PY'
-          import os, json, time, subprocess, hashlib, shutil, pathlib, math, random
+          import os, json, time, subprocess, hashlib, shutil, pathlib, math, random, mimetypes, urllib.parse
           from PIL import Image, ImageDraw, ImageFont
           from playwright.sync_api import sync_playwright
           T=pathlib.Path(os.environ['RUNNER_TEMP']); out=T/'video-export'; out.mkdir(exist_ok=True)
@@ -108,7 +111,19 @@ jobs:
               cookie_json=wp('eval','$u=get_user_by("login","qaadmin");$e=time()+3600;$t=WP_Session_Tokens::get_instance($u->ID)->create($e); echo json_encode([[ "name"=>AUTH_COOKIE,"value"=>wp_generate_auth_cookie($u->ID,$e,"auth",$t),"url"=>"http://localhost:8888","httpOnly"=>true,"secure"=>false],[ "name"=>LOGGED_IN_COOKIE,"value"=>wp_generate_auth_cookie($u->ID,$e,"logged_in",$t),"url"=>"http://localhost:8888","httpOnly"=>true,"secure"=>false]]);')
               ctx=browser.new_context(viewport={'width':1600,'height':900},record_video_dir=str(out),record_video_size={'width':1600,'height':900},device_scale_factor=1)
               ctx.add_cookies(json.loads(cookie_json.splitlines()[-1]));del cookie_json
-              ctx.route('**/*',lambda route:route.continue_() if route.request.url.startswith(('http://localhost:8888/','data:','blob:')) else route.abort())
+              # Serve static files directly from the actual local WordPress tree, with their proper content types.
+              # No UI HTML or plugin processing is fabricated; PHP requests still go to the installed WordPress.
+              def route_local(route):
+                  url=route.request.url
+                  if url.startswith(('data:','blob:')): return route.continue_()
+                  u=urllib.parse.urlparse(url)
+                  if u.hostname not in ('localhost','127.0.0.1') or u.port!=8888:return route.abort()
+                  p=(root/urllib.parse.unquote(u.path).lstrip('/')).resolve()
+                  if p.is_relative_to(root) and p.is_file() and p.suffix.lower() not in ('.php','.phtml'):
+                      mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
+                      return route.fulfill(path=str(p),content_type=mime)
+                  return route.continue_()
+              ctx.route('**/*',route_local)
               ctx.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{let p=document.createElement('div'); p.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;width:16px;height:16px;border:2px solid #fff;background:#126dcc;border-radius:100%;box-shadow:0 0 0 2px #126dcc80;transform:translate(-50%,-50%);display:none';document.body.append(p);document.addEventListener('mousemove',e=>{p.style.display='block';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px'});});""")
               start=time.monotonic();pg=ctx.new_page();pg.set_default_timeout(60000)
               pg.on('pageerror',lambda e: print('Page error',str(e)[:250],flush=True))
@@ -122,7 +137,7 @@ jobs:
                   if box: pg.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2,steps=14)
                   wait(.45);loc.click();wait(1.1)
               try:
-                  goto('plugins.php');mark('install')
+                  goto('plugins.php');assert pg.locator('#adminmenu').evaluate('(e)=>getComputedStyle(e).width')!='1600px', 'WordPress admin CSS missing';mark('install')
                   row=pg.locator('tr[data-slug="eservice-webp-optimizer"]')
                   row.wait_for();row.scroll_into_view_if_needed();wait(3)
                   click(row.locator('.activate a'));wait(3)
@@ -131,7 +146,10 @@ jobs:
                   goto('admin.php?page=eswebp-ocr');mark('consent')
                   pg.locator('#eswebp-remote-consent').scroll_into_view_if_needed();wait(5)
                   click(pg.locator('form').filter(has=pg.locator('input[name="cmd"][value="ocr_consent_grant"]')).locator('input[type="submit"]'))
-                  pg.locator('#eswebp-model-download').wait_for();wait(3)
+                  print('After consent POST',pg.url,flush=True)
+                  goto('admin.php?page=eswebp-ocr')
+                  assert pg.locator('#eswebp-model-download').is_enabled(), 'Consent not recorded'
+                  wait(3)
                   mark('models')
                   # Defaults English and Italian are retained. The demo authorizes this sandbox only.
                   pg.locator('#eswebp-model-download').scroll_into_view_if_needed();wait(2)
@@ -166,7 +184,7 @@ jobs:
                   goto('admin.php?page=eswebp-guide');mark('guide');wait(7)
               except Exception as e:
                   print('Capture issue:',str(e)[:1600],flush=True)
-                  pg.screenshot(path=str(out/'last-screen.png'));raise
+                  pg.screenshot(path=str(out/'last-screen.png'));print('Last URL',pg.url,flush=True);print((T/'php.log').read_text()[-2500:],flush=True);raise
               finally:
                   mark('end')
                   (out/'markers.json').write_text(json.dumps(markers,indent=2))
