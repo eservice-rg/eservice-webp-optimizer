@@ -12,9 +12,15 @@ Generate smaller WebP copies while keeping originals. Local multilingual OCR and
 
 == Description ==
 
-e-Service WebP Optimizer is a non-destructive image optimizer with a local image catalog, configurable quality and a browser-based Tesseract.js OCR engine. It generates JPEG and PNG WebP copies only when smaller and compatible with the original. It does not replace original uploads or modify theme or other plugin files.
+**Heavy WordPress images slowing down your site? You should not have to buy another subscription just to optimize them.**
 
-The distinctive workflow combines image classification using local OCR, conservative quality for text and uncertain images, and manual classification overrides. This is designed for sites where photographs and images with readable labels or text coexist, without uploading those images to an external OCR service. Independent plugin by Davide Puzzo (e-Service); WebP refers to the image format, not an affiliation with Google.
+Large JPEG and PNG files can make pages slower to load, particularly on mobile connections. Compressing a whole media library indiscriminately can also make product labels, promotional graphics and text difficult to read. Replacing the originals is risky, and adding a CDN or caching service does not address every image optimization decision at its source.
+
+**Optimize images on your own WordPress site. Keep your originals, your control and your budget.**
+
+e-Service WebP Optimizer is a dedicated, non-destructive WebP image optimizer. It is free, with no paid version, required CDN, cache subscription, account or API key. It creates smaller compatible WebP copies of JPEG and PNG files without replacing original uploads or modifying theme or other plugin files. It works alongside your existing performance tools if you use them.
+
+The distinctive workflow combines a local image catalog, configurable quality, browser-based Tesseract.js OCR and manual image classification. Photos and text-bearing or uncertain images can be optimized at different quality settings, helping preserve readable labels and graphics. Your images and extracted text are not uploaded to an external OCR service. Optional verified OCR language model downloads are described under External services. Independent plugin by Davide Puzzo (e-Service); WebP refers to the image format, not an affiliation with Google.
 
 * Scan media originals, thumbnails and optional public theme and plugin assets.
 * Choose photo, text, uncertain and OCR-failure quality independently. Manual classifications take precedence. An empty OCR result alone is not proof of a text-free photograph.
