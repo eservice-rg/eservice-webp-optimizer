@@ -20,9 +20,16 @@ Large JPEG and PNG files can make pages slower to load, particularly on mobile c
 
 e-Service WebP Optimizer is a dedicated, non-destructive WebP image optimizer. It is free, with no paid version, required CDN, cache subscription, account or API key. It creates smaller compatible WebP copies of JPEG and PNG files without replacing original uploads or modifying theme or other plugin files. It works alongside your existing performance tools if you use them.
 
+**Go beyond the Media Library. Optimize only when WebP is actually smaller.**
+
+Sliders, galleries and theme or plugin graphics can load image files that never appear in the Media Library. e-Service WebP Optimizer recursively discovers JPEG and PNG files in public uploads folders, including unregistered images, and can additionally scan the active theme, child theme and active plugin asset directories when enabled. Exclusions protect paths that should not be processed.
+
+A WebP copy is retained only when it is smaller than the original and passes image validity and fidelity checks. Compatible frontend markup can then offer the WebP version while keeping the original JPEG or PNG as a browser fallback. Optional adapters help with CSS backgrounds and dynamic images; some sliders and galleries may still use originals. No forced conversion or universal slider compatibility is promised.
+
 The distinctive workflow combines a local image catalog, configurable quality, browser-based Tesseract.js OCR and manual image classification. Photos and text-bearing or uncertain images can be optimized at different quality settings, helping preserve readable labels and graphics. Your images and extracted text are not uploaded to an external OCR service. Optional verified OCR language model downloads are described under External services. Independent plugin by Davide Puzzo (e-Service); WebP refers to the image format, not an affiliation with Google.
 
-* Scan media originals, thumbnails and optional public theme and plugin assets.
+* Recursively discover public uploads, including images outside the Media Library, thumbnails and optional active theme/plugin assets.
+* Keep only valid, smaller WebP copies; retain original JPEG/PNG fallback.
 * Choose photo, text, uncertain and OCR-failure quality independently. Manual classifications take precedence. An empty OCR result alone is not proof of a text-free photograph.
 * Choose from 161 LSTM language and script models. Italian and English are initially selected, with additional site-language suggestions from WPML or Polylang when available.
 * Run scanning, OCR and conversion separately or together using the bulk processing screen. A complete run returns to automatic mode; new uploads and thumbnails are then processed in the background without waiting for OCR.
